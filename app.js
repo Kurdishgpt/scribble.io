@@ -5,6 +5,11 @@ const app = express();
 app.use(express.static('public'));
 app.set('view engine', 'ejs');
 
+app.get('/api/health', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json({ ok: true });
+});
+
 app.get('/api/word-categories', (req, res) => {
     res.json({ categories: getCategoryMeta() });
 });

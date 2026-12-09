@@ -1,5 +1,5 @@
 /* global animateCSS, language */
-if (typeof socket === 'undefined') {
+if (typeof socket === 'undefined' && typeof io === 'function') {
     window.socket = io();
 }
 

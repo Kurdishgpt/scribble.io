@@ -1,6 +1,6 @@
 /* eslint-disable func-names */
 /* global my */
-if (typeof socket === 'undefined') {
+if (typeof socket === 'undefined' && typeof io === 'function') {
     window.socket = io();
 }
 

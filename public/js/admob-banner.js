@@ -56,6 +56,20 @@
     let screenObserver = null;
     const listenerHandles = [];
 
+    function withTimeout(promise, ms) {
+        let timerId = null;
+        const timeoutPromise = new Promise((_, reject) => {
+            timerId = setTimeout(() => {
+                reject(new Error('AdMob timeout'));
+            }, ms);
+        });
+        return Promise.race([promise, timeoutPromise]).finally(() => {
+            if (timerId !== null) {
+                clearTimeout(timerId);
+            }
+        });
+    }
+
     function isScreenVisible(id) {
         const el = document.getElementById(id);
         return Boolean(el && !el.classList.contains('d-none'));
@@ -69,6 +83,10 @@
         return MENU_SCREENS.some((id) => isScreenVisible(id));
     }
 
+    function isStartupLoaderVisible() {
+        return isScreenVisible('wkSplashLoader');
+    }
+
     function shouldShowBanner() {
         return Boolean(
             isInitialized
@@ -76,6 +94,7 @@
             && !isBackgrounded
             && navigator.onLine !== false
             && canRequestAds
+            && !isStartupLoaderVisible()
             && !isGameplayOrMatchActive()
             && isMenuOrLobbyVisible(),
         );
@@ -195,14 +214,14 @@
                 return false;
             }
             try {
-                let info = await adMob.requestConsentInfo();
+                let info = await withTimeout(adMob.requestConsentInfo(), 8000);
                 if (
                     info
                     && info.isConsentFormAvailable
                     && info.status === 'REQUIRED'
                     && !isGameplayOrMatchActive()
                 ) {
-                    info = await adMob.showConsentForm();
+                    info = await withTimeout(adMob.showConsentForm(), 15000);
                 }
                 consentChecked = true;
                 canRequestAds = Boolean(!info || info.canRequestAds !== false);
@@ -303,9 +322,9 @@
         }
         isInitializing = true;
         try {
-            await adMob.initialize({
+            await withTimeout(adMob.initialize({
                 initializeForTesting: isTesting,
-            });
+            }), 8000);
             await registerListeners();
             isInitialized = true;
             await ensureConsent();
@@ -379,6 +398,7 @@
 
     window.addEventListener('online', handleOnline, { passive: true });
     window.addEventListener('offline', handleOffline, { passive: true });
+    window.addEventListener('wk:startupReady', syncBannerState, { passive: true });
     window.addEventListener('wk:appBackground', handleBackground, { passive: true });
     window.addEventListener('wk:appForeground', handleForeground, { passive: true });
     window.addEventListener('pagehide', cleanup, { once: true });

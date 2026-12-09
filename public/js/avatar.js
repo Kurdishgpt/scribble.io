@@ -27,11 +27,22 @@
     window.getWkSessionId = getWkSessionId;
 
     if (typeof window.socket === 'undefined') {
-        window.socket = io({
-            auth: { sessionId: getWkSessionId() },
-            reconnectionDelay: 600,
-            reconnectionDelayMax: 4000,
-        });
+        if (typeof io === 'function') {
+            window.socket = io({
+                auth: { sessionId: getWkSessionId() },
+                reconnectionDelay: 600,
+                reconnectionDelayMax: 4000,
+            });
+        } else {
+            window.socket = {
+                connected: false,
+                id: null,
+                on: function () {},
+                off: function () {},
+                emit: function () {},
+                connect: function () {},
+            };
+        }
     }
 }());
 
@@ -181,10 +192,64 @@ if (document.readyState === 'loading') {
     bindAvatarControls();
 }
 
-const settings = document.createElement('script');
-const game = document.createElement('script');
-settings.async = false;
-game.async = false;
-settings.src = 'js/settings.js';
-game.src = 'js/game.js';
-document.body.append(settings, game);
+window.wkModuleStatus = window.wkModuleStatus || {
+    ioAvailable: typeof io === 'function',
+    settingsLoaded: false,
+    gameLoaded: false,
+    failedScript: null,
+};
+
+function loadCoreGameScripts() {
+    const status = window.wkModuleStatus;
+    if (status.settingsLoaded && status.gameLoaded) {
+        window.dispatchEvent(new Event('wk:scriptsReady'));
+        return;
+    }
+
+    status.failedScript = null;
+
+    if (!status.settingsLoaded) {
+        const existingSettings = document.getElementById('wkScriptSettings');
+        if (existingSettings) existingSettings.remove();
+        const settings = document.createElement('script');
+        settings.id = 'wkScriptSettings';
+        settings.async = false;
+        settings.src = 'js/settings.js';
+        settings.onload = () => {
+            status.settingsLoaded = true;
+            window.dispatchEvent(new CustomEvent('wk:scriptLoaded', { detail: { name: 'settings' } }));
+            if (status.gameLoaded) {
+                window.dispatchEvent(new Event('wk:scriptsReady'));
+            }
+        };
+        settings.onerror = () => {
+            status.failedScript = 'js/settings.js';
+            window.dispatchEvent(new CustomEvent('wk:scriptError', { detail: { name: 'settings' } }));
+        };
+        document.body.appendChild(settings);
+    }
+
+    if (!status.gameLoaded) {
+        const existingGame = document.getElementById('wkScriptGame');
+        if (existingGame) existingGame.remove();
+        const game = document.createElement('script');
+        game.id = 'wkScriptGame';
+        game.async = false;
+        game.src = 'js/game.js';
+        game.onload = () => {
+            status.gameLoaded = true;
+            window.dispatchEvent(new CustomEvent('wk:scriptLoaded', { detail: { name: 'game' } }));
+            if (status.settingsLoaded) {
+                window.dispatchEvent(new Event('wk:scriptsReady'));
+            }
+        };
+        game.onerror = () => {
+            status.failedScript = 'js/game.js';
+            window.dispatchEvent(new CustomEvent('wk:scriptError', { detail: { name: 'game' } }));
+        };
+        document.body.appendChild(game);
+    }
+}
+
+window.wkReloadGameScripts = loadCoreGameScripts;
+loadCoreGameScripts();

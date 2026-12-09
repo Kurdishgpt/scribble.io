@@ -3,56 +3,308 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>WenaKesh — Connection Lost</title>
+    <title>WenaKesh — Connection Issue</title>
     <style>
+        * { box-sizing: border-box; }
         html, body {
             margin: 0;
             padding: 0;
             width: 100%;
             height: 100%;
-            background: radial-gradient(circle at 50% 24%, #1464ff 0%, #093ec4 48%, #05227a 100%);
-            color: #ffffff;
+            background: radial-gradient(circle at 50% 28%, rgba(37, 99, 235, 0.28) 0%, rgba(124, 58, 237, 0.16) 42%, rgba(6, 9, 25, 0.98) 82%), linear-gradient(160deg, #060919 0%, #0b1230 52%, #130f34 100%);
+            color: #f8fafc;
             font-family: system-ui, -apple-system, sans-serif;
             display: flex;
             align-items: center;
             justify-content: center;
             text-align: center;
         }
-        .card {
-            max-width: 340px;
-            width: calc(100% - 32px);
-            background: #ffffff;
-            color: #081229;
-            border: 4px solid #081229;
-            border-radius: 24px;
-            padding: 24px 20px;
-            box-shadow: 0 8px 0 rgba(5, 16, 56, 0.72);
+        .wrap {
+            width: 100%;
+            max-width: 372px;
+            padding: 20px 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
         }
-        h1 { margin: 0 0 8px; font-size: 1.35rem; }
-        p { margin: 0 0 18px; font-size: 0.95rem; color: #334669; line-height: 1.5; }
-        button {
+        .wordmark {
+            font-size: 2.3rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            filter: drop-shadow(0 6px 16px rgba(56, 189, 248, 0.3));
+        }
+        .w1 { color: #ff4757; } .w2 { color: #ffa502; } .w3 { color: #ffdd59; } .w4 { color: #2ed573; }
+        .w5 { color: #1e90ff; } .w6 { color: #a855f7; } .w7 { color: #ff6b81; } .w8 { color: #38bdf8; }
+        .card {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.9);
+            color: #f8fafc;
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            border-radius: 22px;
+            padding: 22px 18px;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), 0 0 28px rgba(124, 58, 237, 0.16);
+        }
+        .icon-box {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 10px;
+            border-radius: 14px;
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(251, 191, 36, 0.34);
+            color: #fbbf24;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .title-ku { margin: 0 0 4px; font-size: 1.18rem; font-weight: 800; color: #ffffff; }
+        .title-en { margin: 0 0 8px; font-size: 0.92rem; font-weight: 600; color: #93c5fd; }
+        p { margin: 0 0 18px; font-size: 0.88rem; color: #cbd5e1; line-height: 1.5; }
+        .btn-primary {
             width: 100%;
             min-height: 46px;
-            border-radius: 999px;
-            border: 3px solid #081229;
-            background: linear-gradient(180deg, #6be820 0%, #159c00 100%);
+            border-radius: 14px;
+            border: 2px solid #081229;
+            background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
             color: #ffffff;
-            font-size: 1rem;
+            font-size: 0.98rem;
             font-weight: 800;
             cursor: pointer;
-            box-shadow: 0 4px 0 #081229;
+            box-shadow: 0 4px 0 #081229, 0 10px 24px rgba(22, 163, 74, 0.25);
         }
-        button:active { transform: translateY(2px); }
+        .btn-primary:active { transform: translateY(2px); box-shadow: 0 2px 0 #081229; }
+        .btn-primary:disabled { opacity: 0.7; cursor: default; }
+        .advanced-toggle {
+            margin-top: 14px;
+            background: none;
+            border: none;
+            color: #93c5fd;
+            font-size: 0.83rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+            padding: 6px;
+        }
+        .advanced-panel {
+            display: none;
+            margin-top: 10px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(148, 163, 184, 0.22);
+            text-align: left;
+        }
+        .advanced-panel.open { display: block; }
+        .field-label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+        }
+        .url-input {
+            width: 100%;
+            min-height: 40px;
+            border: 1px solid rgba(148, 163, 184, 0.32);
+            border-radius: 10px;
+            padding: 6px 10px;
+            font-size: 0.84rem;
+            color: #f8fafc;
+            background: rgba(2, 6, 23, 0.75);
+        }
+        .url-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .btn-secondary {
+            flex: 1;
+            min-height: 38px;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            background: rgba(30, 41, 59, 0.9);
+            color: #e2e8f0;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-save {
+            flex: 1;
+            min-height: 38px;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(90deg, #38bdf8 0%, #6366f1 100%);
+            color: #ffffff;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .url-error {
+            display: none;
+            margin-top: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #fca5a5;
+        }
+        .url-error.visible { display: block; }
     </style>
 </head>
 <body>
-    <main class="card">
-        <h1>No Internet Connection</h1>
-        <p>WenaKesh multiplayer needs an active internet connection. Check your Wi-Fi or mobile data and try again.</p>
-        <button type="button" onclick="window.location.reload()">Retry Connection</button>
-    </main>
+    <div class="wrap">
+        <div class="wordmark" dir="ltr" aria-label="WenaKesh">
+            <span class="w1">W</span><span class="w2">e</span><span class="w3">n</span><span class="w4">a</span><span class="w5">K</span><span class="w6">e</span><span class="w7">s</span><span class="w8">h</span>
+        </div>
+
+        <main class="card">
+            <div class="icon-box" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+            </div>
+            <h1 id="errTitleKu" class="title-ku" dir="rtl" lang="ckb">پەیوەندی ئینتەرنێت نییە</h1>
+            <div id="errTitle" class="title-en">Unable to Connect</div>
+            <p id="errMsg">WenaKesh could not reach the game server. Check your internet connection and tap Retry.</p>
+            <button type="button" class="btn-primary" id="retryBtn">هەوڵدانەوە · Retry</button>
+
+            <div id="serverConfigWrap" style="display: none;">
+                <button type="button" class="advanced-toggle" id="toggleServerBtn">Server URL Settings</button>
+                <div class="advanced-panel" id="serverPanel">
+                    <label class="field-label" for="serverUrlInput">Game Server URL (HTTPS)</label>
+                    <input type="url" id="serverUrlInput" class="url-input" placeholder="https://your-wenakesh-server.com" autocapitalize="none" autocorrect="off" spellcheck="false">
+                    <div class="url-error" id="urlError">Enter a valid https:// URL.</div>
+                    <div class="url-actions">
+                        <button type="button" class="btn-save" id="saveServerBtn">Connect</button>
+                        <button type="button" class="btn-secondary" id="resetServerBtn">Reset</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
     <script>
-        window.addEventListener('online', () => window.location.reload());
+        (function initOfflineRecovery() {
+            try {
+                var cap = window.Capacitor;
+                if (cap && cap.Plugins && cap.Plugins.SplashScreen && typeof cap.Plugins.SplashScreen.hide === 'function') {
+                    cap.Plugins.SplashScreen.hide({ fadeOutDuration: 220 }).catch(function () {});
+                }
+            } catch (_) {
+                // Ignore if bridge not injected
+            }
+
+            var hostBridge = window.WenaKeshHost;
+            var params = new URLSearchParams(window.location.search || '');
+            var reason = params.get('reason') || '';
+            if (!reason && hostBridge && typeof hostBridge.getLastFailureReason === 'function') {
+                try {
+                    reason = String(hostBridge.getLastFailureReason() || '');
+                } catch (_) {
+                    reason = '';
+                }
+            }
+
+            var titleKuEl = document.getElementById('errTitleKu');
+            var titleEl = document.getElementById('errTitle');
+            var msgEl = document.getElementById('errMsg');
+            var retryBtn = document.getElementById('retryBtn');
+            var serverConfigWrap = document.getElementById('serverConfigWrap');
+            var toggleServerBtn = document.getElementById('toggleServerBtn');
+            var serverPanel = document.getElementById('serverPanel');
+            var serverUrlInput = document.getElementById('serverUrlInput');
+            var saveServerBtn = document.getElementById('saveServerBtn');
+            var resetServerBtn = document.getElementById('resetServerBtn');
+            var urlError = document.getElementById('urlError');
+
+            function updateCopy() {
+                if (navigator.onLine === false || reason === 'network_error') {
+                    titleKuEl.textContent = 'پەیوەندی ئینتەرنێت نییە';
+                    titleEl.textContent = 'No Internet Connection';
+                    msgEl.textContent = 'WenaKesh multiplayer needs an active internet connection. Check your Wi-Fi or mobile data and tap Retry.';
+                } else if (reason === 'timeout') {
+                    titleKuEl.textContent = 'پەیوەندی زۆر خایاند';
+                    titleEl.textContent = 'Connection Timed Out';
+                    msgEl.textContent = 'The WenaKesh server took too long to respond. Please check your connection and tap Retry.';
+                } else if (reason === 'http_error' || reason === 'server_unavailable') {
+                    titleKuEl.textContent = 'سێرڤەری یاری بەردەست نییە';
+                    titleEl.textContent = 'Game Server Unavailable';
+                    msgEl.textContent = 'The WenaKesh game server is currently unavailable or unreachable. Tap Retry or update the server address.';
+                } else {
+                    titleKuEl.textContent = 'پەیوەندی پچڕا';
+                    titleEl.textContent = 'Connection Interrupted';
+                    msgEl.textContent = 'WenaKesh could not load the game lobby. Check your internet connection and try again.';
+                }
+            }
+
+            function triggerRetry() {
+                retryBtn.disabled = true;
+                retryBtn.textContent = 'Connecting...';
+                if (hostBridge && typeof hostBridge.retryServer === 'function') {
+                    try {
+                        hostBridge.retryServer();
+                        return;
+                    } catch (_) {
+                        // Fallback below
+                    }
+                }
+                if (hostBridge && typeof hostBridge.getTargetServerUrl === 'function') {
+                    try {
+                        var url = String(hostBridge.getTargetServerUrl() || '').trim();
+                        if (url) {
+                            window.location.replace(url);
+                            return;
+                        }
+                    } catch (_) {
+                        // Fallback below
+                    }
+                }
+                window.location.reload();
+            }
+
+            updateCopy();
+            retryBtn.addEventListener('click', triggerRetry);
+
+            if (hostBridge && typeof hostBridge.setServerUrl === 'function') {
+                serverConfigWrap.style.display = 'block';
+                try {
+                    serverUrlInput.value = String(hostBridge.getTargetServerUrl() || '');
+                } catch (_) {
+                    // Ignore
+                }
+
+                toggleServerBtn.addEventListener('click', function () {
+                    serverPanel.classList.toggle('open');
+                });
+
+                saveServerBtn.addEventListener('click', function () {
+                    var val = (serverUrlInput.value || '').trim();
+                    if (!/^https:\/\/[^\s/$.?#].[^\s]*$/i.test(val)) {
+                        urlError.classList.add('visible');
+                        return;
+                    }
+                    urlError.classList.remove('visible');
+                    saveServerBtn.disabled = true;
+                    saveServerBtn.textContent = 'Saving...';
+                    var ok = hostBridge.setServerUrl(val);
+                    if (!ok) {
+                        saveServerBtn.disabled = false;
+                        saveServerBtn.textContent = 'Connect';
+                        urlError.classList.add('visible');
+                    }
+                });
+
+                resetServerBtn.addEventListener('click', function () {
+                    if (typeof hostBridge.resetServerUrl === 'function') {
+                        hostBridge.resetServerUrl();
+                    }
+                });
+            }
+
+            window.addEventListener('online', function () {
+                if (navigator.onLine !== false && (reason === '' || reason === 'network_error' || reason === 'timeout')) {
+                    triggerRetry();
+                }
+            });
+        }());
     </script>
 </body>
 </html>

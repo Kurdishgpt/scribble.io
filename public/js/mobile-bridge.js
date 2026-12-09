@@ -150,11 +150,12 @@
                 plugins.SplashScreen.hide({ fadeOutDuration: 240 }).catch(() => {});
             }
         };
-        if (document.readyState === 'complete') {
+        if (document.readyState !== 'loading') {
             hideSplash();
         } else {
+            document.addEventListener('DOMContentLoaded', hideSplash, { once: true });
             window.addEventListener('load', hideSplash, { once: true });
-            setTimeout(hideSplash, 2200);
+            setTimeout(hideSplash, 1400);
         }
     }
 }());

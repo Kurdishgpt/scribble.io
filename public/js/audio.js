@@ -901,6 +901,18 @@
         document.addEventListener('touchstart', onFirstGesture, { capture: true, passive: true });
         document.addEventListener('keydown', onFirstGesture, { capture: true, passive: true });
 
+        // Re-sync if Howler loads asynchronously after bind()
+        window.addEventListener('wk:howlerReady', () => {
+            if (!isHowlerAvailable()) return;
+            Howler.autoUnlock = true;
+            Howler.autoSuspend = true;
+            Howler.mute(false);
+            preloadEssentialSfx();
+            if (shouldPlayMusic() && !activeTrackKey) {
+                startTrackForScreen(currentScreen, { fadeInMs: 650, fadeOutMs: 0 });
+            }
+        }, { once: true });
+
         // Re-sync localized labels (e.g. Mute All / Unmute All) on UI language switch
         window.addEventListener('wk:langChanged', syncAudioUI);
 

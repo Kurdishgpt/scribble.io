@@ -39,6 +39,10 @@ footer.fixed-bottom:empty {
     display: none;
 }
 
+.d-none {
+    display: none !important;
+}
+
 /* ===== GAME-END SCREEN ANCHOR (full-viewport styles in .wkr-screen below) ===== */
 #gameEnded {
     z-index: 30;
@@ -9199,3 +9203,347 @@ body.wk-admob-visible .wk-modal-backdrop {
         padding-bottom: 11px;
     }
 }
+
+/* ── Non-Blocking Utility Fallbacks (preserve layout if CDN Bootstrap lags) ─ */
+.d-flex { display: flex !important; }
+.d-inline-block { display: inline-block !important; }
+.flex-column { flex-direction: column !important; }
+.text-center { text-align: center !important; }
+.w-100 { width: 100% !important; }
+.fw-bold { font-weight: 700 !important; }
+.mt-2 { margin-top: 0.5rem !important; }
+.mt-3 { margin-top: 1rem !important; }
+.container-fluid { width: 100%; }
+
+/* ── Gaming Startup Loading Screen (#wkSplashLoader) ──────────────────── */
+.wk-loader-bg {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.wk-loader-orb {
+    position: absolute;
+    border-radius: 50%;
+    will-change: transform, opacity;
+}
+
+.wk-loader-orb-blue {
+    width: min(76vw, 480px);
+    height: min(76vw, 480px);
+    top: -12%;
+    left: -10%;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.24) 0%, rgba(37, 99, 235, 0.1) 48%, transparent 72%);
+    animation: wkOrbFloatA 7s ease-in-out infinite alternate;
+}
+
+.wk-loader-orb-purple {
+    width: min(82vw, 520px);
+    height: min(82vw, 520px);
+    bottom: -16%;
+    right: -12%;
+    background: radial-gradient(circle, rgba(168, 85, 247, 0.26) 0%, rgba(124, 58, 237, 0.1) 48%, transparent 72%);
+    animation: wkOrbFloatB 8.2s ease-in-out infinite alternate;
+}
+
+.wk-loader-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        radial-gradient(rgba(148, 163, 184, 0.11) 1px, transparent 1px);
+    background-size: 28px 28px;
+    opacity: 0.45;
+}
+
+.wk-loader-floaters {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.wk-floater {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    opacity: 0.16;
+    will-change: transform, opacity;
+}
+
+.wk-f1 { top: 14%; left: 12%; color: #38bdf8; animation: wkDriftA 6.4s ease-in-out infinite alternate; }
+.wk-f2 { top: 20%; right: 14%; color: #c084fc; width: 32px; height: 32px; animation: wkDriftB 7.2s ease-in-out infinite alternate; }
+.wk-f3 { bottom: 26%; left: 10%; color: #ffdc1c; width: 24px; height: 24px; animation: wkDriftB 6.8s ease-in-out infinite alternate; }
+.wk-f4 { bottom: 22%; right: 12%; color: #60a5fa; width: 30px; height: 30px; animation: wkDriftA 7.6s ease-in-out infinite alternate; }
+.wk-f5 { top: 44%; left: 7%; color: #a78bfa; width: 22px; height: 22px; animation: wkDriftA 5.8s ease-in-out infinite alternate; }
+.wk-f6 { top: 42%; right: 8%; color: #38bdf8; width: 28px; height: 28px; animation: wkDriftB 6.1s ease-in-out infinite alternate; }
+
+.wk-loader-core {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 20px 14px;
+    animation: wkLoaderEnter 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.wk-loader-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.wk-loader-logo-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.wk-loader-wordmark {
+    font-family: 'Fredoka', 'Vazirmatn', system-ui, sans-serif;
+    font-size: clamp(2.5rem, 11vw, 3.6rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    filter: drop-shadow(0 6px 18px rgba(56, 189, 248, 0.34)) drop-shadow(0 0 26px rgba(168, 85, 247, 0.28));
+    user-select: none;
+}
+
+.wk-loader-pencil {
+    width: clamp(42px, 11vw, 54px);
+    height: auto;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+    animation: wkPencilBob 2.4s ease-in-out infinite;
+    will-change: transform;
+}
+
+.wk-loader-sketch {
+    width: min(290px, 78vw);
+    height: auto;
+    margin-top: 8px;
+}
+
+.wk-sketch-stroke {
+    stroke-dasharray: 340;
+    stroke-dashoffset: 340;
+    animation: wkSketchDraw 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.wk-loader-progress-wrap {
+    width: 100%;
+    max-width: 340px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.wk-loader-status-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 28px;
+}
+
+.wk-loader-spinner {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 2.5px solid rgba(148, 163, 184, 0.25);
+    border-top-color: #38bdf8;
+    border-right-color: #a855f7;
+    animation: wkSpin 0.85s linear infinite;
+    will-change: transform;
+}
+
+.wk-loader-message {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #e2e8f0;
+    letter-spacing: 0.01em;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.wk-loader-message.is-swapping {
+    opacity: 0;
+    transform: translateY(-3px);
+}
+
+.wk-loader-bar-shell {
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55), 0 0 20px rgba(56, 189, 248, 0.14);
+    overflow: hidden;
+    position: relative;
+}
+
+.wk-loader-bar-fill {
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #38bdf8 0%, #6366f1 50%, #a855f7 100%);
+    transform-origin: left center;
+    transform: scaleX(0.15);
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform;
+}
+
+.wk-loader-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #94a3b8;
+    padding: 0 2px;
+}
+
+.wk-loader-percent {
+    font-variant-numeric: tabular-nums;
+    color: #cbd5e1;
+    font-weight: 700;
+}
+
+/* Error & Offline State */
+.wk-loader-error {
+    width: 100%;
+    max-width: 348px;
+    padding: 22px 18px;
+    border-radius: 20px;
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), 0 0 28px rgba(124, 58, 237, 0.16);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+}
+
+.wk-loader-error-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(251, 191, 36, 0.32);
+    color: #fbbf24;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+}
+
+.wk-loader-error-title-ku {
+    margin: 0;
+    font-size: 1.16rem;
+    font-weight: 700;
+    color: #f8fafc;
+}
+
+.wk-loader-error-title-en {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #93c5fd;
+}
+
+.wk-loader-error-desc {
+    margin: 2px 0 10px;
+    font-size: 0.86rem;
+    line-height: 1.48;
+    color: #cbd5e1;
+}
+
+.wk-loader-retry-btn {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 14px;
+    border: 2px solid #081229;
+    background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+    color: #ffffff;
+    font-size: 0.98rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #081229, 0 10px 24px rgba(22, 163, 74, 0.28);
+    transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.wk-loader-retry-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #081229;
+}
+
+.wk-loader-retry-btn:disabled {
+    opacity: 0.68;
+    cursor: default;
+}
+
+@keyframes wkLoaderEnter {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes wkSpin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes wkPencilBob {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-5px) rotate(-4deg); }
+}
+
+@keyframes wkSketchDraw {
+    0% { stroke-dashoffset: 340; opacity: 0.4; }
+    55% { stroke-dashoffset: 0; opacity: 1; }
+    85% { stroke-dashoffset: 0; opacity: 0.85; }
+    100% { stroke-dashoffset: -340; opacity: 0.2; }
+}
+
+@keyframes wkOrbFloatA {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(18px, 14px, 0) scale(1.06); }
+}
+
+@keyframes wkOrbFloatB {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(-18px, -16px, 0) scale(1.06); }
+}
+
+@keyframes wkDriftA {
+    from { transform: translate3d(0, 0, 0) rotate(-6deg); }
+    to { transform: translate3d(8px, -12px, 0) rotate(6deg); }
+}
+
+@keyframes wkDriftB {
+    from { transform: translate3d(0, 0, 0) rotate(5deg); }
+    to { transform: translate3d(-8px, -10px, 0) rotate(-6deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wk-loader-orb,
+    .wk-floater,
+    .wk-loader-pencil,
+    .wk-sketch-stroke,
+    .wk-loader-spinner {
+        animation: none !important;
+    }
+    .wk-sketch-stroke {
+        stroke-dashoffset: 0;
+    }
+}
+
