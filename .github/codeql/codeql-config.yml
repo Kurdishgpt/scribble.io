@@ -1,0 +1,9 @@
+name: "WenaKesh CodeQL Configuration"
+disable-default-queries: false
+
+paths-ignore:
+  - "node_modules"
+  - "**/node_modules/**"
+  - "android"
+  - "capacitor-www"
+  - "attached_assets"

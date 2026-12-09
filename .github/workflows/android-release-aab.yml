@@ -1,0 +1,154 @@
+name: "Android Release AAB (Google Play)"
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: "Android versionCode (integer, increment for each Google Play upload)"
+        required: false
+        default: "1"
+        type: string
+      version_name:
+        description: "Android versionName (e.g. 1.0.0)"
+        required: false
+        default: "1.0.0"
+        type: string
+  push:
+    tags:
+      - 'v*'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-release-aab:
+    name: Build Signed Release AAB & APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Validate required Google Play signing and AdMob secrets
+        env:
+          HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+          HAS_STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD != '' }}
+          HAS_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS != '' }}
+          HAS_KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD != '' }}
+          HAS_ADMOB_APP: ${{ secrets.ADMOB_APP_ID != '' }}
+          HAS_ADMOB_BANNER: ${{ secrets.ADMOB_BANNER_AD_UNIT_ID != '' }}
+        run: |
+          missing=""
+          [ "$HAS_KEYSTORE" = "true" ] || missing="$missing ANDROID_KEYSTORE_BASE64"
+          [ "$HAS_STORE_PASS" = "true" ] || missing="$missing ANDROID_KEYSTORE_PASSWORD"
+          [ "$HAS_KEY_ALIAS" = "true" ] || missing="$missing ANDROID_KEY_ALIAS"
+          [ "$HAS_KEY_PASS" = "true" ] || missing="$missing ANDROID_KEY_PASSWORD"
+          [ "$HAS_ADMOB_APP" = "true" ] || missing="$missing ADMOB_APP_ID"
+          [ "$HAS_ADMOB_BANNER" = "true" ] || missing="$missing ADMOB_BANNER_AD_UNIT_ID"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing required GitHub Repository Secrets:$missing"
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Install Node dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Verify JS syntax and server build
+        run: |
+          npm run lint
+          npm run build
+
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+
+      - name: Set up Java JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'gradle'
+
+      - name: Set up Android SDK (API 35)
+        uses: android-actions/setup-android@v4
+        with:
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
+
+      - name: Configure release keystore and AdMob properties from Secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+          ADMOB_BANNER_AD_UNIT_ID: ${{ secrets.ADMOB_BANNER_AD_UNIT_ID }}
+        run: |
+          set -e
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > android/wenakesh-release.jks
+          test -s android/wenakesh-release.jks
+
+          {
+            printf 'storeFile=wenakesh-release.jks\n'
+            printf 'storePassword=%s\n' "$ANDROID_KEYSTORE_PASSWORD"
+            printf 'keyAlias=%s\n' "$ANDROID_KEY_ALIAS"
+            printf 'keyPassword=%s\n' "$ANDROID_KEY_PASSWORD"
+          } > android/keystore.properties
+
+          {
+            printf 'ADMOB_APP_ID=%s\n' "$ADMOB_APP_ID"
+            printf 'ADMOB_BANNER_AD_UNIT_ID=%s\n' "$ADMOB_BANNER_AD_UNIT_ID"
+          } > android/admob.properties
+
+          chmod 600 android/wenakesh-release.jks android/keystore.properties android/admob.properties
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x android/gradlew
+
+      - name: Build Signed Release AAB and APK
+        working-directory: android
+        env:
+          ANDROID_VERSION_CODE: ${{ inputs.version_code || '1' }}
+          ANDROID_VERSION_NAME: ${{ inputs.version_name || '1.0.0' }}
+        run: ./gradlew bundleRelease assembleRelease --no-daemon --stacktrace
+
+      - name: Clean up temporary signing and AdMob files
+        if: always()
+        run: rm -f android/wenakesh-release.jks android/keystore.properties android/admob.properties
+
+      - name: Verify signed release outputs exist
+        run: |
+          ls -lh android/app/build/outputs/bundle/release/app-release.aab
+          ls -lh android/app/build/outputs/apk/release/app-release.apk
+
+      - name: Upload Google Play Release AAB artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: wenakesh-play-release-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Signed Release APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: wenakesh-signed-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30

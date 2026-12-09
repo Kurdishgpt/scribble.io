@@ -70,3 +70,18 @@ WenaKesh integrates the Google Mobile Ads SDK (`@capacitor-community/admob`) to 
 5. If you target users in the EEA/UK/Switzerland, configure your GDPR consent message under **Privacy & messaging** in AdMob so Google's UMP consent form (already wired in `admob-banner.js`) can prompt appropriately.
 6. Run `npm run cap:sync` and then build your signed release APK (`./gradlew assembleRelease`) or Play Store AAB (`./gradlew bundleRelease`).
 
+## 6. Building on GitHub Actions (No PC / Local SDK Required)
+
+Two Ubuntu GitHub Actions workflows are pre-configured in `.github/workflows/`:
+
+- **`Android Debug APK` (`.github/workflows/android-build.yml`)**: Runs automatically on pushes to `main` (and via **Run workflow**). Installs Node 22, JDK 21, and Android SDK 35, syncs Capacitor, builds `app-debug.apk` using test AdMob IDs, and uploads the **`wenakesh-debug-apk`** artifact for direct download onto your phone.
+- **`Android Release AAB (Google Play)` (`.github/workflows/android-release-aab.yml`)**: Run manually via **Actions → Android Release AAB (Google Play) → Run workflow** (with optional `version_code` / `version_name` inputs) or by pushing a `v*` tag. Produces **`wenakesh-play-release-aab`** (`app-release.aab`) and **`wenakesh-signed-release-apk`** (`app-release.apk`).
+
+Required **GitHub Repository Secrets** (**Settings → Secrets and variables → Actions**) before running the Release AAB workflow:
+- `ANDROID_KEYSTORE_BASE64`: Base64-encoded `.jks` release keystore file
+- `ANDROID_KEYSTORE_PASSWORD`: Keystore password
+- `ANDROID_KEY_ALIAS`: Key alias inside the keystore (e.g., `wenakesh`)
+- `ANDROID_KEY_PASSWORD`: Key password
+- `ADMOB_APP_ID`: Production AdMob App ID (`ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY`)
+- `ADMOB_BANNER_AD_UNIT_ID`: Production AdMob Banner Ad Unit ID (`ca-app-pub-XXXXXXXXXXXXXXXX/ZZZZZZZZZZ`)
+
