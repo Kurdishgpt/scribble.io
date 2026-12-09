@@ -27,7 +27,7 @@ module.exports.init = (server) => {
         pingInterval: 15000,
         pingTimeout: 20000,
         cors: {
-            origin: ['https://localhost', 'capacitor://localhost'],
+            origin: ['https://localhost', 'capacitor://localhost', 'https://scribble-io.ai.studio'],
             methods: ['GET', 'POST'],
             credentials: true,
         },

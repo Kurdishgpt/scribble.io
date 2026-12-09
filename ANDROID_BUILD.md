@@ -2,7 +2,7 @@
 
 The WenaKesh Android project is pre-configured with Capacitor 7 under `android/` (`com.wenakesh.game`, portrait orientation, phone & tablet support, native splash screen, WenaKesh launcher icons, hardware back-button support, and network reconnection).
 
-> **Note:** Because WenaKesh uses a live Node.js + Socket.IO backend (`app.js` + `sockets.js`) for multiplayer rooms, `capacitor.config.json` points `server.url` to your deployed HTTPS WenaKesh server (currently `https://ais-pre-flxh7nfyh6ht5uehzg5ff5-1029075651927.europe-west2.run.app`) and falls back to `capacitor-www/offline.html` if launched offline. Update `server.url` in `capacitor.config.json` if you host the server on another domain, then run `npm run cap:sync`.
+> **Note:** Because WenaKesh uses a live Node.js + Socket.IO backend (`app.js` + `sockets.js`) for multiplayer rooms, `capacitor.config.json` points `server.url` to your deployed HTTPS WenaKesh server (currently `https://scribble-io.ai.studio`) and falls back to `capacitor-www/offline.html` if launched offline. Update `server.url` in `capacitor.config.json` if you host the server on another domain, then run `npm run cap:sync`.
 
 ## Prerequisites (on your local machine or CI)
 - Java JDK 17 or 21

@@ -16,6 +16,7 @@ app.get('/api/word-categories', (req, res) => {
 
 app.get('/', (req, res) => {
     const roomID = req.query.id;
+    res.set('Cache-Control', 'no-cache');
     res.render('index', {
         roomID,
         categoryMeta: getCategoryMeta(),

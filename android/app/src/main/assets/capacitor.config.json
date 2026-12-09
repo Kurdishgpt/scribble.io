@@ -4,10 +4,12 @@
 	"webDir": "capacitor-www",
 	"bundledWebRuntime": false,
 	"server": {
-		"url": "https://ais-pre-flxh7nfyh6ht5uehzg5ff5-1029075651927.europe-west2.run.app",
+		"url": "https://scribble-io.ai.studio",
 		"androidScheme": "https",
 		"errorPath": "offline.html",
 		"allowNavigation": [
+			"scribble-io.ai.studio",
+			"*.ai.studio",
 			"*.run.app"
 		]
 	},

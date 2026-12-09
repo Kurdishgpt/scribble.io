@@ -3,6 +3,7 @@ package com.wenakesh.game;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -100,6 +101,7 @@ public class MainActivity extends BridgeActivity {
                     .putString(KEY_CUSTOM_SERVER_URL, normalized)
                     .apply();
                 lastFailureReason = "";
+                webView.clearCache(true);
                 recreate();
             });
             return true;
@@ -118,6 +120,7 @@ public class MainActivity extends BridgeActivity {
                     .remove(KEY_CUSTOM_SERVER_URL)
                     .apply();
                 lastFailureReason = "";
+                webView.clearCache(true);
                 recreate();
             });
         }
@@ -142,6 +145,7 @@ public class MainActivity extends BridgeActivity {
             webView.setBackgroundColor(BACKGROUND_BLUE);
             webView.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
             webView.setHorizontalScrollBarEnabled(false);
+            webView.setVerticalScrollBarEnabled(false);
 
             WebSettings settings = webView.getSettings();
             settings.setSupportZoom(false);
@@ -149,6 +153,7 @@ public class MainActivity extends BridgeActivity {
             settings.setDisplayZoomControls(false);
             settings.setTextZoom(100);
             settings.setMediaPlaybackRequiresUserGesture(false);
+            disableWebViewForceDark(settings);
 
             webView.addJavascriptInterface(new AdConfigBridge(), "WenaKeshAdConfig");
             webView.addJavascriptInterface(new HostRecoveryBridge(), "WenaKeshHost");
@@ -232,6 +237,15 @@ public class MainActivity extends BridgeActivity {
         cancelTimeoutWatchdog();
         mainHandler.removeCallbacksAndMessages(null);
         super.onDestroy();
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void disableWebViewForceDark(WebSettings settings) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            settings.setAlgorithmicDarkeningAllowed(false);
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            settings.setForceDark(WebSettings.FORCE_DARK_OFF);
+        }
     }
 
     private void cancelTimeoutWatchdog() {
