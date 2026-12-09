@@ -3,5 +3,6 @@ android/.gradle/
 android/app/build/
 android/build/
 android/keystore.properties
+android/admob.properties
 android/*.jks
 android/*.keystore

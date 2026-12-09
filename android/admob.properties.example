@@ -1,0 +1,8 @@
+# Copy this file to android/admob.properties (excluded from Git) and replace
+# the placeholders with your actual Google AdMob Android IDs before building
+# a release APK or AAB.
+#
+# Debug builds automatically use Google's official Android test AdMob IDs
+# so real ads are never requested during development testing.
+ADMOB_APP_ID=YOUR_ADMOB_APP_ID
+ADMOB_BANNER_AD_UNIT_ID=YOUR_ADMOB_BANNER_AD_UNIT_ID

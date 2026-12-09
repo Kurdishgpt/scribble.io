@@ -9176,5 +9176,26 @@ body.wk-in-game .wk-logo-pencil {
     }
 }
 
+/* ── AdMob Banner Safe Area & Bottom Reservation (Menu / Lobby Only) ───── */
+:root {
+    --wk-admob-banner-height: 0px;
+}
 
+body.wk-admob-visible .wk-menu-screen {
+    padding-bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--wk-admob-banner-height, 0px));
+}
 
+body.wk-admob-visible .wk-lobby-screen {
+    padding-bottom: calc(max(14px, env(safe-area-inset-bottom)) + var(--wk-admob-banner-height, 0px));
+}
+
+body.wk-admob-visible .wk-modal-backdrop {
+    padding-bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--wk-admob-banner-height, 0px));
+}
+
+@media (max-width: 900px) {
+    body.wk-admob-visible .wkl-start-bar {
+        bottom: calc(var(--wk-admob-banner-height, 0px) + env(safe-area-inset-bottom));
+        padding-bottom: 11px;
+    }
+}

@@ -6,9 +6,46 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 }
 
+def admobPropertiesFile = rootProject.file("admob.properties")
+def admobProperties = new Properties()
+if (admobPropertiesFile.exists()) {
+    admobProperties.load(new FileInputStream(admobPropertiesFile))
+}
+
+def resolveAdmobSetting = { String key, String fallback ->
+    def propValue = admobProperties[key]
+    if (propValue != null && propValue.toString().trim()) {
+        return propValue.toString().trim()
+    }
+    def gradleProp = project.findProperty(key)
+    if (gradleProp != null && gradleProp.toString().trim()) {
+        return gradleProp.toString().trim()
+    }
+    def envValue = System.getenv(key)
+    if (envValue != null && envValue.trim()) {
+        return envValue.trim()
+    }
+    return fallback
+}
+
+// Official Google AdMob Android public test IDs (used strictly for debug/dev testing)
+def TEST_ADMOB_APP_ID = "ca-app-pub-3940256099942544~3347511713"
+def TEST_ADMOB_BANNER_AD_UNIT_ID = "ca-app-pub-3940256099942544/6300978111"
+
+// Production AdMob IDs from android/admob.properties, Gradle properties, or env vars
+def RELEASE_ADMOB_APP_ID = resolveAdmobSetting("ADMOB_APP_ID", "YOUR_ADMOB_APP_ID")
+def RELEASE_ADMOB_BANNER_AD_UNIT_ID = resolveAdmobSetting("ADMOB_BANNER_AD_UNIT_ID", "YOUR_ADMOB_BANNER_AD_UNIT_ID")
+
+def escapeBuildConfig = { String value ->
+    return value.replace("\\", "\\\\").replace("\"", "\\\"")
+}
+
 android {
     namespace "com.wenakesh.game"
     compileSdk rootProject.ext.compileSdkVersion
+    buildFeatures {
+        buildConfig true
+    }
     defaultConfig {
         applicationId "com.wenakesh.game"
         minSdkVersion rootProject.ext.minSdkVersion
@@ -24,8 +61,13 @@ android {
     }
     signingConfigs {
         release {
-            if (keystorePropertiesFile.exists()) {
-                storeFile file(keystoreProperties['storeFile'])
+            if (keystorePropertiesFile.exists() && keystoreProperties['storeFile']) {
+                def rawStorePath = keystoreProperties['storeFile'].toString().trim()
+                def resolvedStoreFile = file(rawStorePath)
+                if (!resolvedStoreFile.exists()) {
+                    resolvedStoreFile = rootProject.file(rawStorePath)
+                }
+                storeFile resolvedStoreFile
                 storePassword keystoreProperties['storePassword']
                 keyAlias keystoreProperties['keyAlias']
                 keyPassword keystoreProperties['keyPassword']
@@ -33,13 +75,41 @@ android {
         }
     }
     buildTypes {
+        debug {
+            resValue "string", "admob_app_id", TEST_ADMOB_APP_ID
+            buildConfigField "String", "ADMOB_BANNER_AD_UNIT_ID", "\"${escapeBuildConfig(TEST_ADMOB_BANNER_AD_UNIT_ID)}\""
+            buildConfigField "boolean", "ADMOB_IS_TESTING", "true"
+        }
         release {
+            resValue "string", "admob_app_id", RELEASE_ADMOB_APP_ID
+            buildConfigField "String", "ADMOB_BANNER_AD_UNIT_ID", "\"${escapeBuildConfig(RELEASE_ADMOB_BANNER_AD_UNIT_ID)}\""
+            buildConfigField "boolean", "ADMOB_IS_TESTING", "false"
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            if (keystorePropertiesFile.exists()) {
+            if (keystorePropertiesFile.exists() && keystoreProperties['storeFile']) {
                 signingConfig signingConfigs.release
             }
+        }
+    }
+}
+
+gradle.taskGraph.whenReady { taskGraph ->
+    def buildingRelease = taskGraph.allTasks.any { task ->
+        task.project == project && (task.name.contains("Release") && (task.name.startsWith("assemble") || task.name.startsWith("bundle")))
+    }
+    if (buildingRelease) {
+        if (RELEASE_ADMOB_APP_ID.startsWith("YOUR_") || !(RELEASE_ADMOB_APP_ID ==~ /^ca-app-pub-\d+~\d+$/)) {
+            throw new GradleException(
+                "Missing valid production ADMOB_APP_ID. Copy android/admob.properties.example to android/admob.properties " +
+                "and set ADMOB_APP_ID (ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY) before building a release APK or AAB."
+            )
+        }
+        if (RELEASE_ADMOB_BANNER_AD_UNIT_ID.startsWith("YOUR_") || !(RELEASE_ADMOB_BANNER_AD_UNIT_ID ==~ /^ca-app-pub-\d+\/\d+$/)) {
+            throw new GradleException(
+                "Missing valid production ADMOB_BANNER_AD_UNIT_ID. Copy android/admob.properties.example to android/admob.properties " +
+                "and set ADMOB_BANNER_AD_UNIT_ID (ca-app-pub-XXXXXXXXXXXXXXXX/ZZZZZZZZZZ) before building a release APK or AAB."
+            )
         }
     }
 }

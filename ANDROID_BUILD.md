@@ -50,3 +50,23 @@ Output AAB:
 `android/app/build/outputs/bundle/release/app-release.aab`
 
 A 512×512 store listing icon is also prepared at `android/play-store-icon-512.png`.
+
+## 5. Google AdMob Banner Configuration
+
+WenaKesh integrates the Google Mobile Ads SDK (`@capacitor-community/admob`) to show a responsive adaptive banner at the bottom of the main menu and lobby screens while hiding ads during matchmaking, active rounds, drawing canvas gameplay, and final results.
+
+- **Debug builds (`assembleDebug`)** automatically use Google's official Android test App ID (`ca-app-pub-3940256099942544~3347511713`) and test Banner Ad Unit ID (`ca-app-pub-3940256099942544/6300978111`) so real ads are never served during testing.
+- **Release builds (`assembleRelease` / `bundleRelease`)** require your real AdMob IDs:
+
+1. Sign in to [Google AdMob](https://apps.admob.com) and go to **Apps → Add app**.
+2. Select **Android**, register **WenaKesh** (package name `com.wenakesh.game`), and copy your **App ID** (`ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY`).
+3. Inside the app, go to **Ad units → Add ad unit → Banner**, name it (e.g. `WenaKesh Menu Banner`), and copy the **Ad unit ID** (`ca-app-pub-XXXXXXXXXXXXXXXX/ZZZZZZZZZZ`).
+4. Copy `android/admob.properties.example` to `android/admob.properties` (excluded from Git) and fill in your IDs:
+   ```properties
+   ADMOB_APP_ID=ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY
+   ADMOB_BANNER_AD_UNIT_ID=ca-app-pub-XXXXXXXXXXXXXXXX/ZZZZZZZZZZ
+   ```
+   *(Alternatively, set `ADMOB_APP_ID` and `ADMOB_BANNER_AD_UNIT_ID` as environment variables or Gradle `-P` properties in CI.)*
+5. If you target users in the EEA/UK/Switzerland, configure your GDPR consent message under **Privacy & messaging** in AdMob so Google's UMP consent form (already wired in `admob-banner.js`) can prompt appropriately.
+6. Run `npm run cap:sync` and then build your signed release APK (`./gradlew assembleRelease`) or Play Store AAB (`./gradlew bundleRelease`).
+
