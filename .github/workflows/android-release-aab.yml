@@ -85,11 +85,20 @@ jobs:
 
       - name: Set up Android SDK (API 35)
         uses: android-actions/setup-android@v4
-        with:
-          packages: |
-            platform-tools
-            platforms;android-35
-            build-tools;35.0.0
+
+      - name: Verify Android SDK and install API 35 packages
+        run: |
+          if [ -z "${ANDROID_HOME:-}" ] && [ -n "${ANDROID_SDK_ROOT:-}" ]; then
+            echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+            export ANDROID_HOME="$ANDROID_SDK_ROOT"
+          fi
+          test -n "${ANDROID_HOME:-}"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          command -v sdkmanager
+          { yes 2>/dev/null || true; } | sdkmanager --licenses >/dev/null
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          test -d "$ANDROID_HOME/platforms/android-35"
+          test -d "$ANDROID_HOME/build-tools/35.0.0"
 
       - name: Configure release keystore and AdMob properties from Secrets
         env:
