@@ -1,0 +1,330 @@
+<section class="wk-menu-screen" id="landing" data-has-room="<%= roomID ? '1' : '0' %>">
+    <!-- Top Controls Bar -->
+    <header class="wk-top-bar">
+        <div class="wk-lang-wrap">
+            <button type="button" class="wk-lang-btn" id="langMenuBtn" aria-haspopup="listbox" aria-expanded="false">
+                <svg class="wk-icon-globe" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M2 12h20"/>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                </svg>
+                <span id="langBtnLabel">English</span>
+                <svg class="wk-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6"/>
+                </svg>
+            </button>
+            <div class="wk-lang-dropdown d-none" id="langDropdown" role="listbox" aria-label="Language">
+                <button type="button" class="wk-lang-option" data-ui-lang="en" role="option">
+                    <span>English</span>
+                    <span class="wk-lang-code">EN</span>
+                </button>
+                <button type="button" class="wk-lang-option" data-ui-lang="ku" role="option">
+                    <span lang="ckb" dir="rtl">کوردی (سۆرانی)</span>
+                    <span class="wk-lang-code">KU</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="wk-audio-controls">
+            <button type="button" class="wk-circle-btn" id="soundToggleBtn" aria-label="Toggle Sound" aria-pressed="true" title="Sound Effects">
+                <svg class="icon-on" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                </svg>
+                <svg class="icon-off d-none" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/>
+                </svg>
+            </button>
+            <button type="button" class="wk-circle-btn" id="musicToggleBtn" aria-label="Toggle Music" aria-pressed="true" title="Background Music">
+                <svg class="icon-on" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+                </svg>
+                <svg class="icon-off d-none" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M4.27 3 3 4.27l9 9v.28c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4v-1.73L19.73 21 21 19.73 4.27 3zM14 7h4V3h-6v5.18l2 2V7z"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Decorative Cartoon Mascots — Left (Yellow cheering + Blue painter with cat easel) -->
+    <div class="wk-mascots wk-mascots-left" aria-hidden="true">
+        <svg viewBox="0 0 340 370" fill="none" xmlns="http://www.w3.org/2000/svg" class="wk-mascot-svg">
+            <!-- Burst sparks above yellow mascot -->
+            <g class="wk-spark-float">
+                <path d="M134 52L142 22" stroke="#FFDC1C" stroke-width="10" stroke-linecap="round"/>
+                <path d="M161 62L184 37" stroke="#FFDC1C" stroke-width="10" stroke-linecap="round"/>
+                <path d="M172 86L197 79" stroke="#FFDC1C" stroke-width="9" stroke-linecap="round"/>
+            </g>
+            <!-- Yellow cheering character -->
+            <g class="wk-bob-slow">
+                <path d="M44 195C22 178 14 146 21 116C26 95 45 92 55 110L66 130C78 96 112 88 136 105C154 118 161 143 155 166L173 142C186 126 205 136 196 156C184 182 162 204 142 214L130 278H36L44 195Z"
+                      fill="url(#yellowGrad)" stroke="#081229" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+                <!-- Eyes & happy mouth -->
+                <ellipse cx="95" cy="138" rx="6.5" ry="9" fill="#081229"/>
+                <ellipse cx="122" cy="144" rx="6.5" ry="9" fill="#081229"/>
+                <path d="M88 159C97 162 110 165 119 164C117 182 100 187 90 176C86 171 86 164 88 159Z" fill="#081229" stroke="#081229" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M92 172C99 167 108 169 112 175C105 182 95 181 92 172Z" fill="#F05252"/>
+            </g>
+            <!-- Wooden Drawing Easel with cute cat sketch -->
+            <g transform="rotate(10 232 270)">
+                <!-- Back legs -->
+                <rect x="218" y="160" width="22" height="190" rx="6" fill="#6D3B1E" stroke="#081229" stroke-width="7"/>
+                <path d="M180 315L162 372" stroke="#6D3B1E" stroke-width="18" stroke-linecap="round"/>
+                <path d="M180 315L162 372" stroke="#081229" stroke-width="24" stroke-linecap="round" opacity="0.25"/>
+                <path d="M276 315L296 372" stroke="#6D3B1E" stroke-width="18" stroke-linecap="round"/>
+                <!-- Canvas board -->
+                <rect x="150" y="182" width="156" height="156" rx="10" fill="#FFFDF8" stroke="#6D3B1E" stroke-width="10"/>
+                <rect x="145" y="177" width="166" height="166" rx="12" stroke="#081229" stroke-width="6"/>
+                <!-- Cute cat doodle -->
+                <g stroke="#111827" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+                    <!-- Head & ears -->
+                    <path d="M196 244L199 216L220 234C229 231 241 231 250 235L271 217L273 246C284 259 283 280 268 291C252 302 216 302 200 290C185 279 185 258 196 244Z" fill="#FFFFFF"/>
+                    <!-- Eyes -->
+                    <circle cx="218" cy="262" r="5" fill="#111827" stroke="none"/>
+                    <circle cx="250" cy="262" r="5" fill="#111827" stroke="none"/>
+                    <!-- Nose & smile -->
+                    <path d="M230 271L234 275L238 271" fill="#111827"/>
+                    <path d="M222 278C226 284 232 283 234 277C236 283 242 284 246 278" fill="none" stroke-width="4.5"/>
+                    <!-- Whiskers -->
+                    <path d="M178 263L196 266"/>
+                    <path d="M175 276L194 274"/>
+                    <path d="M272 266L290 263"/>
+                    <path d="M273 275L292 277"/>
+                </g>
+                <!-- Bottom wooden ledge -->
+                <rect x="140" y="328" width="176" height="18" rx="6" fill="#8B4D29" stroke="#081229" stroke-width="6"/>
+            </g>
+            <!-- Blue painter character -->
+            <g class="wk-bob-mid">
+                <path d="M-8 375C-8 310 18 272 54 265C26 240 28 188 64 166C98 146 146 165 157 206C165 236 154 264 134 279C158 278 186 281 190 298C194 316 168 328 140 328C144 344 146 360 146 375H-8Z"
+                      fill="url(#blueMascotGrad)" stroke="#081229" stroke-width="8" stroke-linejoin="round"/>
+                <!-- Subtle sheen -->
+                <path d="M58 190C70 176 92 171 108 176" stroke="rgba(255,255,255,0.45)" stroke-width="7" stroke-linecap="round"/>
+                <!-- Eyes & happy grin -->
+                <ellipse cx="96" cy="216" rx="7" ry="10" fill="#081229"/>
+                <ellipse cx="127" cy="212" rx="7" ry="10" fill="#081229"/>
+                <path d="M98 238C110 241 124 239 134 234C135 256 116 267 103 255C98 250 97 244 98 238Z" fill="#081229" stroke="#081229" stroke-width="3"/>
+                <path d="M105 251C112 245 123 245 128 252C120 261 110 260 105 251Z" fill="#F05252"/>
+            </g>
+            <defs>
+                <linearGradient id="yellowGrad" x1="60" y1="90" x2="140" y2="270" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#FFE645"/>
+                    <stop offset="1" stop-color="#FFAE00"/>
+                </linearGradient>
+                <linearGradient id="blueMascotGrad" x1="50" y1="160" x2="140" y2="365" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#38B6FF"/>
+                    <stop offset="1" stop-color="#0566E8"/>
+                </linearGradient>
+            </defs>
+        </svg>
+    </div>
+
+    <!-- Decorative Cartoon Mascots — Right (Gold crown + Purple cheering + Red sunglasses w/ pencil + Green buddy) -->
+    <div class="wk-mascots wk-mascots-right" aria-hidden="true">
+        <svg viewBox="0 0 340 370" fill="none" xmlns="http://www.w3.org/2000/svg" class="wk-mascot-svg">
+            <!-- Floating golden crown doodle accent -->
+            <path class="wk-spark-float" d="M105 125L95 78L128 102L147 68L165 101L198 79L188 125H105Z"
+                  stroke="#FFD229" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round" opacity="0.92"/>
+            <!-- Purple cheering character -->
+            <g class="wk-bob-slow">
+                <path d="M158 214C135 198 118 175 117 154C116 135 135 128 148 144L168 168C171 130 201 106 237 110C271 114 295 144 292 178L310 154C323 138 340 150 330 172C316 202 296 226 276 238L280 302H158V214Z"
+                      fill="url(#purpleMascotGrad)" stroke="#081229" stroke-width="8" stroke-linejoin="round"/>
+                <!-- Happy > < eyes -->
+                <path d="M196 154L210 161L196 168" stroke="#081229" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M258 152L244 160L258 167" stroke="#081229" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Big laughing mouth -->
+                <path d="M206 178C222 182 240 182 252 178C252 203 236 212 221 208C210 204 205 191 206 178Z" fill="#081229" stroke="#081229" stroke-width="3"/>
+                <path d="M214 198C224 191 236 191 244 198C236 208 221 208 214 198Z" fill="#F05252"/>
+            </g>
+            <!-- Green peeking buddy (far right) -->
+            <g class="wk-bob-fast">
+                <path d="M242 375C242 318 258 258 296 258C334 258 348 310 348 375H242Z"
+                      fill="url(#greenMascotGrad)" stroke="#081229" stroke-width="8" stroke-linejoin="round"/>
+                <circle cx="282" cy="304" r="6" fill="#081229"/>
+                <circle cx="312" cy="304" r="6" fill="#081229"/>
+                <path d="M284 322C293 332 305 332 312 322" stroke="#081229" stroke-width="5.5" stroke-linecap="round"/>
+            </g>
+            <!-- Cool Red character with black sunglasses -->
+            <g class="wk-bob-mid">
+                <path d="M98 375C98 320 124 282 152 276C116 261 108 210 137 183C167 155 224 159 246 196C262 224 256 258 232 278C268 292 288 328 288 375H98Z"
+                      fill="url(#redMascotGrad)" stroke="#081229" stroke-width="8" stroke-linejoin="round"/>
+                <!-- Subtle sheen -->
+                <path d="M150 190C168 176 195 174 214 182" stroke="rgba(255,255,255,0.4)" stroke-width="7" stroke-linecap="round"/>
+                <!-- Cool sunglasses -->
+                <g transform="rotate(6 184 224)">
+                    <path d="M114 205H250L246 218C242 239 225 246 208 244C194 242 186 232 184 221C180 232 171 242 156 244C138 246 122 238 117 218L114 205Z"
+                          fill="#0B1120" stroke="#000" stroke-width="5" stroke-linejoin="round"/>
+                    <!-- Lens shine -->
+                    <path d="M132 213L142 234" stroke="rgba(255,255,255,0.28)" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M198 213L208 234" stroke="rgba(255,255,255,0.28)" stroke-width="5" stroke-linecap="round"/>
+                </g>
+                <!-- Big confident grin -->
+                <path d="M160 256C174 260 192 260 204 255C202 278 186 288 172 282C163 278 159 268 160 256Z" fill="#081229" stroke="#081229" stroke-width="3"/>
+                <path d="M167 272C176 266 188 266 196 273C188 283 174 282 167 272Z" fill="#FF6B6B"/>
+                <!-- Chunky yellow pencil held in hand -->
+                <g transform="rotate(-14 78 272)">
+                    <rect x="64" y="218" width="38" height="122" rx="4" fill="#FFC815" stroke="#081229" stroke-width="7"/>
+                    <line x1="77" y1="220" x2="77" y2="338" stroke="#E09400" stroke-width="4"/>
+                    <line x1="89" y1="220" x2="89" y2="338" stroke="#FFE873" stroke-width="4"/>
+                    <!-- Wood tip -->
+                    <path d="M64 218L83 174L102 218H64Z" fill="#FAD2A7" stroke="#081229" stroke-width="7" stroke-linejoin="round"/>
+                    <path d="M76 190L83 174L90 190H76Z" fill="#081229"/>
+                    <!-- Ferrule & pink eraser -->
+                    <rect x="64" y="336" width="38" height="14" fill="#CBD5E1" stroke="#081229" stroke-width="6"/>
+                    <path d="M64 350H102V362C102 368 97 372 91 372H75C69 372 64 368 64 362V350Z" fill="#FB6F84" stroke="#081229" stroke-width="6"/>
+                </g>
+                <!-- Red hand gripping pencil -->
+                <circle cx="94" cy="296" r="22" fill="#FF3B30" stroke="#081229" stroke-width="7"/>
+            </g>
+            <defs>
+                <linearGradient id="purpleMascotGrad" x1="160" y1="110" x2="270" y2="290" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#C05CFF"/>
+                    <stop offset="1" stop-color="#7B1FE0"/>
+                </linearGradient>
+                <linearGradient id="redMascotGrad" x1="140" y1="165" x2="240" y2="370" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#FF4C43"/>
+                    <stop offset="1" stop-color="#CC141B"/>
+                </linearGradient>
+                <linearGradient id="greenMascotGrad" x1="270" y1="260" x2="320" y2="375" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#5CE62B"/>
+                    <stop offset="1" stop-color="#1A9E12"/>
+                </linearGradient>
+            </defs>
+        </svg>
+    </div>
+
+    <!-- Main Center Stage -->
+    <main class="wk-stage">
+        <!-- Colorful WenaKesh Logo + Cartoon Pencil -->
+        <div class="wk-logo-block">
+            <div class="wk-logo-row" dir="ltr" aria-label="WenaKesh">
+                <h1 class="wk-wordmark">
+                    <span class="wk-ch wk-ch-w">W</span><span class="wk-ch wk-ch-e1">e</span><span class="wk-ch wk-ch-n">n</span><span class="wk-ch wk-ch-a">a</span><span class="wk-ch wk-ch-k">K</span><span class="wk-ch wk-ch-e2">e</span><span class="wk-ch wk-ch-s">s</span><span class="wk-ch wk-ch-h">h</span>
+                </h1>
+                <svg class="wk-logo-pencil" viewBox="0 0 96 116" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <g transform="rotate(28 50 56)">
+                        <rect x="34" y="24" width="30" height="58" rx="3" fill="#FFC815" stroke="#081229" stroke-width="6.5"/>
+                        <line x1="44" y1="26" x2="44" y2="80" stroke="#FFE873" stroke-width="3.5"/>
+                        <line x1="54" y1="26" x2="54" y2="80" stroke="#E09400" stroke-width="3.5"/>
+                        <!-- Pink eraser -->
+                        <path d="M34 15C34 9 39 5 45 5H53C59 5 64 9 64 15V22H34V15Z" fill="#FB6F84" stroke="#081229" stroke-width="6.5"/>
+                        <!-- Silver ferrule -->
+                        <rect x="34" y="19" width="30" height="10" fill="#CBD5E1" stroke="#081229" stroke-width="5.5"/>
+                        <!-- Wood tip -->
+                        <path d="M34 82L49 110L64 82H34Z" fill="#FAD2A7" stroke="#081229" stroke-width="6.5" stroke-linejoin="round"/>
+                        <path d="M43 99L49 110L55 99H43Z" fill="#081229"/>
+                    </g>
+                </svg>
+            </div>
+            <div class="wk-tagline-wrap">
+                <p class="wk-tagline" data-i18n="tagline">Draw • Guess • Have Fun!</p>
+                <svg class="wk-swoosh" viewBox="0 0 420 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M18 18C125 6 242 6 318 17C300 18 286 21 278 23C302 22 318 19 326 17" stroke="#FFDC1C" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M342 18C368 22 390 12 408 6" stroke="#FFDC1C" stroke-width="6.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+        </div>
+
+        <% if (!roomID) { %>
+            <!-- Stacked Main Menu Buttons -->
+            <nav class="wk-menu-stack" id="mainMenuButtons" aria-label="Main Menu">
+                <button type="button" class="wk-btn wk-btn-play" id="menuPlayBtn">
+                    <span class="wk-btn-icon" aria-hidden="true">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M7.5 4.8c0-1.15 1.24-1.87 2.24-1.3l11.2 6.45c1 .58 1 2.02 0 2.6L9.74 19c-1 .57-2.24-.15-2.24-1.3V4.8z"/>
+                        </svg>
+                    </span>
+                    <span class="wk-btn-text" data-i18n="btn_play">Play!</span>
+                </button>
+
+                <button type="button" class="wk-btn wk-btn-blue" id="menuSettingsBtn">
+                    <span class="wk-btn-icon" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/>
+                        </svg>
+                    </span>
+                    <span class="wk-btn-text" data-i18n="btn_settings">Settings</span>
+                </button>
+
+                <button type="button" class="wk-btn wk-btn-orange" id="menuTutorialBtn">
+                    <span class="wk-btn-icon" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/>
+                        </svg>
+                    </span>
+                    <span class="wk-btn-text" data-i18n="btn_tutorial">Tutorial</span>
+                </button>
+
+                <button type="button" class="wk-btn wk-btn-cyan" id="menuAboutBtn">
+                    <span class="wk-btn-icon" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                        </svg>
+                    </span>
+                    <span class="wk-btn-text" data-i18n="btn_about">About</span>
+                </button>
+
+                <button type="button" class="wk-btn wk-btn-red" id="menuQuitBtn">
+                    <span class="wk-btn-icon" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M10.09 15.59 11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5a2 2 0 0 0-2 2v4h2V5h14v14H5v-4H3v4a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/>
+                        </svg>
+                    </span>
+                    <span class="wk-btn-text" data-i18n="btn_quit">Quit</span>
+                </button>
+            </nav>
+        <% } else { %>
+            <!-- Direct Invite Link Join Card (/?id=XXXXXX) -->
+            <div class="wk-modal-card wk-invite-card">
+                <div class="wk-modal-header">
+                    <span class="wk-header-spark" aria-hidden="true"></span>
+                    <h2 class="wk-modal-title">
+                        <span data-i18n="invite_title">Join Room</span>
+                        <span class="wk-invite-code-tag"><%= roomID %></span>
+                    </h2>
+                    <a href="/" class="wk-close-btn" aria-label="Main Menu" title="Main Menu">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round">
+                            <path d="M18 6 6 18M6 6l12 12"/>
+                        </svg>
+                    </a>
+                </div>
+                <div class="wk-modal-body">
+                    <div class="wk-invite-profile">
+                        <div class="wk-avatar-frame">
+                            <img id="inviteAvatar" src="https://api.dicebear.com/9.x/bottts/svg?seed=default" alt="Avatar" referrerPolicy="no-referrer">
+                        </div>
+                        <div class="wk-invite-fields">
+                            <label class="wk-field-label" for="invitePlayerName" data-i18n="label_name">Your Name</label>
+                            <input type="text" class="wk-input" id="invitePlayerName" maxlength="24" placeholder="Enter your name..." data-i18n-placeholder="placeholder_name" required>
+                            <div class="wk-invite-style-row">
+                                <select class="wk-select" id="inviteStyle" aria-label="Avatar style">
+                                    <option value="Bottts" selected>Bottts</option>
+                                    <option value="Fun-emoji">Fun Emoji</option>
+                                    <option value="Adventurer">Adventurer</option>
+                                    <option value="Pixel-art">Pixel Art</option>
+                                    <option value="Thumbs">Thumbs</option>
+                                </select>
+                                <input type="color" class="wk-color-input" id="inviteBgColor" value="#FFFFFF" aria-label="Avatar background color">
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="wk-btn wk-btn-play w-100 mt-3" id="playGame">
+                        <span class="wk-btn-text" data-i18n="btn_join_room">Join Room!</span>
+                    </button>
+                    <a href="/" class="wk-subtle-link mt-2 d-inline-block" data-i18n="btn_back_menu">Back to Main Menu</a>
+                </div>
+            </div>
+        <% } %>
+    </main>
+
+    <!-- Bottom Left: Real Live Online Players Counter (Socket.IO connected clients) -->
+    <footer class="wk-bottom-bar">
+        <div class="wk-online-badge" role="status" aria-live="polite">
+            <span class="wk-online-dot" aria-hidden="true"></span>
+            <span class="wk-online-label" data-i18n="online_label">Online:</span>
+            <span class="wk-online-count" id="onlineCountVal">1</span>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+            </svg>
+        </div>
+    </footer>
+</section>

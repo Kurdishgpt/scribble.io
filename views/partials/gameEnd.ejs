@@ -1,0 +1,171 @@
+<section class="wkr-screen d-none" id="gameEnded" aria-label="Final Results">
+    <!-- Subtle GPU-composited celebration confetti layer (disabled on early end / reduced motion) -->
+    <div class="wkr-confetti-layer" id="resultsConfetti" aria-hidden="true"></div>
+
+    <div class="wkr-shell" id="statsDiv">
+        <!-- 1. Compact Header matching WenaKesh lobby identity -->
+        <header class="wkr-header">
+            <div class="wkr-header-brand">
+                <span class="wkl-brand-mini wkr-brand-mini" dir="ltr" aria-label="WenaKesh">
+                    <span class="wk-ch wk-ch-w">W</span><span class="wk-ch wk-ch-e1">e</span><span class="wk-ch wk-ch-n">n</span><span class="wk-ch wk-ch-a">a</span><span class="wk-ch wk-ch-k">K</span><span class="wk-ch wk-ch-e2">e</span><span class="wk-ch wk-ch-s">s</span><span class="wk-ch wk-ch-h">h</span>
+                </span>
+                <span class="wkr-head-sep" aria-hidden="true">·</span>
+                <h1 class="wkr-page-title" data-i18n="results_heading">ئەنجامی کۆتایی</h1>
+            </div>
+
+            <div class="wkr-header-controls">
+                <button type="button" class="wkr-code-btn d-none" id="resultsRoomCodeBtn" aria-label="Copy Room Code" title="کۆپیکردنی کۆدی ژوور">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                    <span class="wkr-code-value" id="gameEndRoomCode" dir="ltr">------</span>
+                </button>
+
+                <button type="button" class="wkr-icon-btn wkaud-header-icon" id="resultsAudioBtn" aria-label="Sound Settings" title="Sound & Music">
+                    <svg class="icon-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                    </svg>
+                    <svg class="icon-off d-none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                        <line x1="23" y1="9" x2="17" y2="15"/>
+                        <line x1="17" y1="9" x2="23" y2="15"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- 2. Main Responsive Results Grid (Winner Spotlight + Full Leaderboard) -->
+        <div class="wkr-grid">
+            <!-- Left / Start Panel: Champion Hero & 3-Step Visual Podium -->
+            <section class="wkr-hero-card" id="resultsHeroCard" aria-labelledby="resultsWinnerName">
+                <div class="wkr-hero-glow" aria-hidden="true"></div>
+                <div class="wkr-hero-rays" aria-hidden="true"></div>
+
+                <!-- Sculpted Golden Trophy SVG -->
+                <div class="wkr-trophy-stage" aria-hidden="true">
+                    <svg class="wkr-trophy-svg" viewBox="0 0 140 132" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="wkTrophyCup" x1="34" y1="16" x2="106" y2="86" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#FFF3A1"/>
+                                <stop offset="28%" stop-color="#FACC15"/>
+                                <stop offset="68%" stop-color="#F59E0B"/>
+                                <stop offset="100%" stop-color="#B45309"/>
+                            </linearGradient>
+                            <linearGradient id="wkTrophyRim" x1="32" y1="12" x2="108" y2="24" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#FEF9C3"/>
+                                <stop offset="50%" stop-color="#FDE047"/>
+                                <stop offset="100%" stop-color="#D97706"/>
+                            </linearGradient>
+                            <linearGradient id="wkTrophyBase" x1="42" y1="98" x2="98" y2="124" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#FDE047"/>
+                                <stop offset="55%" stop-color="#D97706"/>
+                                <stop offset="100%" stop-color="#92400E"/>
+                            </linearGradient>
+                            <linearGradient id="wkTrophyPlinth" x1="34" y1="112" x2="106" y2="128" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#1E3A8A"/>
+                                <stop offset="100%" stop-color="#0F172A"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Soft shadow beneath trophy -->
+                        <ellipse cx="70" cy="126" rx="40" ry="5.5" fill="rgba(4, 12, 34, 0.36)"/>
+                        <!-- Subtle floating geometric stars -->
+                        <path class="wkr-star-twinkle wkr-star-1" d="M22 20L24.2 25.8L30 28L24.2 30.2L22 36L19.8 30.2L14 28L19.8 25.8L22 20Z" fill="#FEF08A"/>
+                        <path class="wkr-star-twinkle wkr-star-2" d="M120 14L121.8 18.7L126.5 20.5L121.8 22.3L120 27L118.2 22.3L113.5 20.5L118.2 18.7L120 14Z" fill="#FDE047"/>
+                        <circle class="wkr-star-twinkle wkr-star-3" cx="114" cy="48" r="3" fill="#FEF9C3" opacity="0.85"/>
+                        <!-- Handles -->
+                        <path d="M38 30H24C21.5 30 19.5 32 19.8 34.5C21.5 52 30 64 44 66" stroke="url(#wkTrophyCup)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M102 30H116C118.5 30 120.5 32 120.2 34.5C118.5 52 110 64 96 66" stroke="url(#wkTrophyCup)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Stem -->
+                        <path d="M62 82H78L82 101H58L62 82Z" fill="url(#wkTrophyBase)"/>
+                        <ellipse cx="70" cy="83" rx="14" ry="5" fill="#F59E0B"/>
+                        <!-- Cup body -->
+                        <path d="M35 20H105L101 52C98.8 70.5 86 83 70 83C54 83 41.2 70.5 39 52L35 20Z" fill="url(#wkTrophyCup)"/>
+                        <!-- Highlight sheen inside cup -->
+                        <path d="M46 27H56L54.5 52C53.8 62.5 57.5 70 62 74.5C52 71 46.5 62 45.2 51L46 27Z" fill="rgba(255, 255, 255, 0.34)"/>
+                        <!-- Center star emblem on cup -->
+                        <path d="M70 35L74.1 43.3L83.2 44.6L76.6 51L78.2 60.1L70 55.8L61.8 60.1L63.4 51L56.8 44.6L65.9 43.3L70 35Z" fill="#FEF9C3" opacity="0.92"/>
+                        <!-- Rim -->
+                        <rect x="31" y="13" width="78" height="10" rx="5" fill="url(#wkTrophyRim)"/>
+                        <!-- Gold collar -->
+                        <rect x="46" y="99" width="48" height="10" rx="4" fill="url(#wkTrophyBase)"/>
+                        <!-- Deep navy plaque base -->
+                        <path d="M37 109H103C105.2 109 107 110.8 107 113V121C107 123.2 105.2 125 103 125H37C34.8 125 33 123.2 33 121V113C33 110.8 34.8 109 37 109Z" fill="url(#wkTrophyPlinth)" stroke="#FACC15" stroke-width="1.8"/>
+                        <rect x="54" y="114.5" width="32" height="5" rx="2.5" fill="#FDE047" opacity="0.9"/>
+                    </svg>
+                </div>
+
+                <span class="wkr-winner-kicker" id="resultsWinnerKicker" data-i18n="results_winner_label">براوەی یاری</span>
+
+                <!-- Champion Avatar with Crown & Metallic Gold Ring -->
+                <div class="wkr-champion-avatar-wrap" id="resultsChampionAvatarWrap">
+                    <span class="wkr-champion-crown" aria-hidden="true">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M3 18h18v-2H3v2zm0-4h18l1.2-8.4-5.4 4.2L12 4 7.2 9.8 1.8 5.6 3 14z"/>
+                        </svg>
+                    </span>
+                    <div class="wkr-champion-ring">
+                        <img id="resultsWinnerAvatar" class="wkr-champion-img" src="" alt="" referrerpolicy="no-referrer">
+                        <span id="resultsWinnerFallback" class="wkr-champion-fallback d-none" aria-hidden="true">?</span>
+                    </div>
+                </div>
+
+                <h2 class="wkr-winner-name" id="resultsWinnerName">—</h2>
+                <div class="wkr-winner-score-row" id="resultsWinnerScoreRow">
+                    <span class="wkr-winner-score-num" id="resultsWinnerScore" dir="ltr">0</span>
+                    <span class="wkr-winner-score-unit" data-i18n="results_pts_unit">خاڵ</span>
+                </div>
+
+                <!-- Stepped Top-3 Visual Podium (#2 · #1 · #3) -->
+                <div class="wkr-podium" id="podiumGrid" aria-label="Top 3 Podium"></div>
+            </section>
+
+            <!-- Right / End Panel: Complete Final Leaderboard (All Players) -->
+            <section class="wkr-board-card" aria-labelledby="resultsBoardHeading">
+                <div class="wkr-board-head">
+                    <div class="wkr-board-title-row">
+                        <h2 class="wkr-board-title" id="resultsBoardHeading" data-i18n="results_leaderboard_title">ڕیزبەندی کۆتایی</h2>
+                        <span class="wkr-meta-sep" aria-hidden="true">·</span>
+                        <span class="wkr-board-meta" id="resultsMetaLine">0</span>
+                    </div>
+                    <p class="wkr-board-reason" id="gameEndReason"></p>
+                </div>
+
+                <div class="wkr-board-list" id="resultsLeaderboardList" role="list" aria-live="polite"></div>
+
+                <!-- Legacy anchor preserved hidden for safe backwards compatibility -->
+                <div class="d-none" id="otherStandings" aria-hidden="true"></div>
+            </section>
+        </div>
+
+        <!-- 3. Bottom Action Bar (Sticky on Mobile, Compact & Single-Line) -->
+        <footer class="wkr-action-bar" id="resultsActionBar">
+            <div class="wkr-room-status" id="gameEndRoomNote">
+                <span class="wkr-status-primary" id="resultsLobbyProgress"></span>
+                <span class="wkr-status-sep" aria-hidden="true">·</span>
+                <span class="wkr-status-sub" id="resultsRoomOpenHint" data-i18n="results_room_open">ژوورەکە بە کراوەیی دەمێنێتەوە</span>
+            </div>
+
+            <div class="wkr-actions">
+                <button type="button" class="wkr-leave-btn" id="backHomeBtn">
+                    <svg class="wkr-dir-flip" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    <span class="wkr-leave-label" data-i18n="btn_leave_room">دەرچوون لە ژوور</span>
+                </button>
+
+                <button type="button" class="wkr-return-btn" id="returnToLobbyBtn">
+                    <svg class="wkr-dir-flip" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                        <path d="M3 3v5h5"/>
+                    </svg>
+                    <span id="returnToLobbyLabel" data-i18n="btn_return_lobby">گەڕانەوە بۆ لۆبی</span>
+                </button>
+            </div>
+        </footer>
+    </div>
+</section>

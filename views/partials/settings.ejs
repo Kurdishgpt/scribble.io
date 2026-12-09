@@ -1,0 +1,396 @@
+<section class="wkl-screen wk-lobby-screen d-none" id="settings" aria-label="Waiting Lobby">
+    <div class="wkl-shell">
+        <!-- 1. Compact Room Header -->
+        <header class="wkl-header">
+            <button type="button" class="wkl-header-btn wkl-back-btn wk-lobby-back-btn" id="leaveLobbyBtn">
+                <svg class="wkl-dir-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m15 18-6-6 6-6"/>
+                </svg>
+                <span class="wkl-header-btn-text" data-i18n="btn_back_menu">Back to Main Menu</span>
+            </button>
+
+            <div class="wkl-header-center">
+                <div class="wkl-title-row">
+                    <span class="wkl-brand-mini" dir="ltr" aria-label="WenaKesh">
+                        <span class="wk-ch wk-ch-w">W</span><span class="wk-ch wk-ch-e1">e</span><span class="wk-ch wk-ch-n">n</span><span class="wk-ch wk-ch-a">a</span><span class="wk-ch wk-ch-k">K</span><span class="wk-ch wk-ch-e2">e</span><span class="wk-ch wk-ch-s">s</span><span class="wk-ch wk-ch-h">h</span>
+                    </span>
+                    <span class="wkl-title-sep" aria-hidden="true">·</span>
+                    <h1 class="wkl-room-title" data-i18n="lobby_room_heading">Room Lobby</h1>
+                </div>
+                <div class="wkl-status-line" id="lobbyVisibilityWrap">
+                    <svg class="wkl-vis-icon" id="lobbyVisIconPrivate" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                    <svg class="wkl-vis-icon d-none" id="lobbyVisIconPublic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M2 12h20"/>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                    </svg>
+                    <span class="wkl-vis-text" id="lobbyVisibilityLabel" data-i18n="vis_private_short">Private Room</span>
+                </div>
+            </div>
+
+            <div class="wkl-header-actions">
+                <button type="button" class="wkl-header-btn wkaud-header-icon" id="lobbyAudioBtn" aria-label="Sound Settings" title="Sound & Music">
+                    <svg class="icon-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                    </svg>
+                    <svg class="icon-off d-none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                        <line x1="23" y1="9" x2="17" y2="15"/>
+                        <line x1="17" y1="9" x2="23" y2="15"/>
+                    </svg>
+                </button>
+                <button type="button" class="wkl-header-btn wkl-settings-shortcut" id="lobbySettingsShortcutBtn" aria-controls="lobbySettingsPanel" title="Room Settings">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                    <span class="wkl-header-btn-text" data-i18n="lobby_settings">Room Settings</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 2. Main Responsive Lobby Grid -->
+        <div class="wkl-grid">
+            <!-- Primary Column: Among Us–Inspired Players Lobby + Separate Room Code Card -->
+            <div class="wkl-main-col">
+                <!-- Public Room Auto-Start Countdown Banner -->
+                <div class="wkl-autostart wk-autostart-banner d-none" id="autoStartBanner" role="status" aria-live="polite">
+                    <span class="wkl-autostart-icon" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                    </span>
+                    <span class="wk-autostart-dot" aria-hidden="true"></span>
+                    <span id="autoStartText">Waiting for players...</span>
+                </div>
+
+                <!-- Post-Game Rematch Summary Strip (visible after a completed match) -->
+                <div class="wkl-rematch-strip d-none" id="lobbyRematchStrip" role="status" aria-live="polite">
+                    <span class="wkl-rematch-icon" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M6 2h12v6a6 6 0 0 1-12 0V2zM4 4H2v2a4 4 0 0 0 4 4V8a2 2 0 0 1-2-2V4zm18 0h-2v2a2 2 0 0 1-2 2v2a4 4 0 0 0 4-4V4zM11 14h2v4h3v2H8v-2h3v-4z"/>
+                        </svg>
+                    </span>
+                    <span class="wkl-rematch-text" id="lobbyRematchText"></span>
+                </div>
+
+                <!-- Players Stage Card -->
+                <section class="wkl-panel wkl-players-panel" aria-labelledby="lobbyPlayersHeading">
+                    <div class="wkl-panel-head">
+                        <div class="wkl-panel-title-wrap">
+                            <h2 class="wkl-panel-title" id="lobbyPlayersHeading" data-i18n="lobby_players">Players</h2>
+                            <span class="wkl-meta-sep" aria-hidden="true">·</span>
+                            <span class="wkl-count-text" id="lobbyPlayerCount" dir="ltr">0/8</span>
+                        </div>
+                        <div class="wkl-capacity-wrap" aria-hidden="true">
+                            <div class="wkl-capacity-track">
+                                <div class="wkl-capacity-fill" id="lobbyCapacityFill" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="wkl-stage-deck">
+                        <!-- Subtle studio floor accent grid inspired by modern party lobbies -->
+                        <div class="wkl-stage-floor" aria-hidden="true"></div>
+                        <div class="wkl-players-grid wk-players-grid" id="playersDiv" aria-live="polite"></div>
+                    </div>
+                </section>
+
+                <!-- Separate Room Code Information Card -->
+                <section class="wkl-panel wkl-code-panel" aria-labelledby="lobbyCodeHeading">
+                    <div class="wkl-code-layout">
+                        <div class="wkl-code-meta">
+                            <span class="wkl-section-label" id="lobbyCodeHeading" data-i18n="room_code_label">Room Code</span>
+                            <button type="button" class="wkl-code-trigger" id="roomCodeTapBtn" aria-label="Copy Room Code">
+                                <span class="wkl-code-value wk-code-display" id="roomCodeDisplay" dir="ltr">------</span>
+                                <span class="wkl-code-tap-hint" data-i18n="lobby_tap_copy">Tap code to copy</span>
+                            </button>
+                            <p class="wkl-code-help" id="roomVisibilityHelp" data-i18n="room_help_private">Private room — hidden from public matchmaking. Share the code or invite link with friends.</p>
+                        </div>
+
+                        <div class="wkl-code-actions">
+                            <button type="button" class="wkl-action-btn wkl-action-blue" id="copyCodeBtn">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                                </svg>
+                                <span data-i18n="btn_copy_code">Copy Code</span>
+                            </button>
+
+                            <button type="button" class="wkl-action-btn wkl-action-indigo" id="copyLinkBtn">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                                </svg>
+                                <span data-i18n="btn_copy_link">Copy Invite Link</span>
+                            </button>
+
+                            <button type="button" class="wkl-action-btn wkl-action-teal" id="shareInviteBtn">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="18" cy="5" r="3"/>
+                                    <circle cx="6" cy="12" r="3"/>
+                                    <circle cx="18" cy="19" r="3"/>
+                                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                                </svg>
+                                <span data-i18n="btn_share_invite">Share Invitation</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Secondary Column: Clean Compact Room Settings Panel -->
+            <aside class="wkl-side-col">
+                <section class="wkl-panel wkl-settings-panel" id="lobbySettingsPanel" aria-labelledby="lobbySettingsHeading">
+                    <div class="wkl-panel-head wkl-panel-head-clickable">
+                        <div class="wkl-panel-title-wrap">
+                            <h2 class="wkl-panel-title" id="lobbySettingsHeading" data-i18n="lobby_settings">Room Settings</h2>
+                            <span class="wkl-meta-sep" aria-hidden="true">·</span>
+                            <span class="wkl-role-text" id="lobbyRoleLabel" data-i18n="lobby_role_host">Host</span>
+                        </div>
+                        <button type="button" class="wkl-collapse-btn" id="toggleLobbySettingsBtn" aria-expanded="true" aria-controls="lobbySettingsBody" aria-label="Toggle Room Settings">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m18 15-6-6-6 6"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="wkl-settings-body" id="lobbySettingsBody">
+                        <!-- Group A: Match & Capacity -->
+                        <div class="wkl-settings-group">
+                            <span class="wkl-section-label" data-i18n="lobby_sec_match">Match Setup</span>
+                            <div class="wkl-fields-grid">
+                                <div class="wkl-field">
+                                    <label class="wkl-label" for="maxPlayers" data-i18n="cfg_max_players">Max Players</label>
+                                    <div class="wkl-select-wrap">
+                                        <select class="wkl-select" id="maxPlayers">
+                                            <option value="2">2</option>
+                                            <option value="3">3</option>
+                                            <option value="4">4</option>
+                                            <option value="6">6</option>
+                                            <option value="8" selected>8</option>
+                                            <option value="10">10</option>
+                                            <option value="12">12</option>
+                                        </select>
+                                        <svg class="wkl-select-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                    </div>
+                                </div>
+
+                                <div class="wkl-field">
+                                    <label class="wkl-label" for="rounds" data-i18n="cfg_rounds">Rounds</label>
+                                    <div class="wkl-select-wrap">
+                                        <select class="wkl-select" id="rounds">
+                                            <option value="1">1</option>
+                                            <option value="2">2</option>
+                                            <option value="3" selected>3</option>
+                                            <option value="4">4</option>
+                                            <option value="5">5</option>
+                                            <option value="6">6</option>
+                                            <option value="7">7</option>
+                                            <option value="8">8</option>
+                                            <option value="9">9</option>
+                                            <option value="10">10</option>
+                                        </select>
+                                        <svg class="wkl-select-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                    </div>
+                                </div>
+
+                                <div class="wkl-field">
+                                    <label class="wkl-label" for="time" data-i18n="cfg_draw_time">Drawing Time (s)</label>
+                                    <div class="wkl-select-wrap">
+                                        <select class="wkl-select" id="time">
+                                            <option value="30">30s</option>
+                                            <option value="40">40s</option>
+                                            <option value="50">50s</option>
+                                            <option value="60">60s</option>
+                                            <option value="70">70s</option>
+                                            <option value="80" selected>80s</option>
+                                            <option value="90">90s</option>
+                                            <option value="100">100s</option>
+                                            <option value="110">110s</option>
+                                            <option value="120">120s</option>
+                                            <option value="150">150s</option>
+                                            <option value="180">180s</option>
+                                        </select>
+                                        <svg class="wkl-select-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                    </div>
+                                </div>
+
+                                <div class="wkl-field">
+                                    <label class="wkl-label" for="roomVisibility" data-i18n="cfg_visibility">Visibility</label>
+                                    <div class="wkl-select-wrap">
+                                        <select class="wkl-select" id="roomVisibility">
+                                            <option value="private" selected data-i18n="vis_private">Private (Invite Only)</option>
+                                            <option value="public" data-i18n="vis_public">Public (Anyone)</option>
+                                        </select>
+                                        <svg class="wkl-select-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                    </div>
+                                </div>
+
+                                <div class="wkl-field wkl-field-full d-none" id="minPlayersWrap">
+                                    <label class="wkl-label" for="minPlayers" data-i18n="cfg_min_players">Min Players to Start</label>
+                                    <div class="wkl-select-wrap">
+                                        <select class="wkl-select" id="minPlayers">
+                                            <option value="2" selected>2</option>
+                                            <option value="3">3</option>
+                                            <option value="4">4</option>
+                                            <option value="5">5</option>
+                                            <option value="6">6</option>
+                                        </select>
+                                        <svg class="wkl-select-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="wkl-hairline" aria-hidden="true"></div>
+
+                        <!-- Group B: Word Rules -->
+                        <div class="wkl-settings-group">
+                            <span class="wkl-section-label" data-i18n="lobby_sec_words">Word Rules</span>
+                            <div class="wkl-fields-grid">
+                                <div class="wkl-field">
+                                    <label class="wkl-label" for="language" data-i18n="cfg_word_lang">Word Language</label>
+                                    <div class="wkl-select-wrap">
+                                        <select id="language" class="wkl-select">
+                                            <option value="kurdish" selected>کوردی (Sorani)</option>
+                                            <option value="english">English</option>
+                                        </select>
+                                        <svg class="wkl-select-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                    </div>
+                                </div>
+
+                                <div class="wkl-field">
+                                    <label class="wkl-label" for="difficulty" data-i18n="cfg_difficulty">Word Difficulty</label>
+                                    <div class="wkl-select-wrap">
+                                        <select class="wkl-select" id="difficulty">
+                                            <option value="all" selected data-i18n="diff_all">All Words</option>
+                                            <option value="easy" data-i18n="diff_easy">Easy (Short)</option>
+                                            <option value="medium" data-i18n="diff_medium">Medium</option>
+                                            <option value="hard" data-i18n="diff_hard">Hard (Long)</option>
+                                        </select>
+                                        <svg class="wkl-select-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                    </div>
+                                </div>
+
+                                <div class="wkl-field">
+                                    <label class="wkl-label" for="hints" data-i18n="cfg_hints">Hints</label>
+                                    <div class="wkl-select-wrap">
+                                        <select class="wkl-select" id="hints">
+                                            <option value="0" data-i18n="hints_off">Off</option>
+                                            <option value="1">1</option>
+                                            <option value="2" selected>2</option>
+                                            <option value="3">3</option>
+                                        </select>
+                                        <svg class="wkl-select-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                    </div>
+                                </div>
+
+                                <div class="wkl-field">
+                                    <label class="wkl-label" for="wordCount" data-i18n="cfg_word_len">Exact Letters</label>
+                                    <div class="wkl-select-wrap">
+                                        <select class="wkl-select" id="wordCount">
+                                            <option value="0" selected data-i18n="diff_all">All Words</option>
+                                            <option value="3">3</option>
+                                            <option value="4">4</option>
+                                            <option value="5">5</option>
+                                            <option value="6">6</option>
+                                            <option value="7">7</option>
+                                            <option value="8">8</option>
+                                        </select>
+                                        <svg class="wkl-select-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="wkl-hairline" aria-hidden="true"></div>
+
+                        <!-- Group B2: Word Categories (Host editable, Guests live view-only) -->
+                        <div class="wkl-settings-group wkc-section wkc-section-lobby" id="lobbyCategoriesSection">
+                            <div class="wkc-head">
+                                <div class="wkc-head-title">
+                                    <span class="wkl-section-label" data-i18n="cfg_categories">Select Word Categories</span>
+                                    <span class="wkc-summary" id="lobbyCatSummary" aria-live="polite">All · 754 words</span>
+                                </div>
+                                <div class="wkc-actions" id="lobbyCatActions">
+                                    <button type="button" class="wkc-action-link" id="lobbyCatSelectAll" data-i18n="btn_select_all">Select All</button>
+                                    <span class="wkc-action-sep" aria-hidden="true">·</span>
+                                    <button type="button" class="wkc-action-link is-muted" id="lobbyCatClearAll" data-i18n="btn_clear_all">Clear All</button>
+                                </div>
+                            </div>
+                            <div class="wkc-grid wkc-grid-lobby" id="lobbyCategoriesGrid" role="group" aria-label="Select Word Categories"></div>
+                        </div>
+
+                        <!-- Group C: Custom Words (Host only) -->
+                        <div class="wkl-custom-section" id="customWordsSection">
+                            <div class="wkl-hairline" aria-hidden="true"></div>
+                            <div class="wkl-settings-group">
+                                <div class="wkl-field" id="customWordsWrap">
+                                    <div class="wkl-label-row">
+                                        <label class="wkl-label" for="customWords" data-i18n="cfg_custom_words">Custom Words (one per line)</label>
+                                        <span class="wkl-value-tag" id="customWordsCount">0 words</span>
+                                    </div>
+                                    <textarea class="wkl-textarea" rows="3" placeholder="سێو&#10;ماسی&#10;ئەسپ" id="customWords"></textarea>
+                                </div>
+
+                                <div class="wkl-field wkl-slider-field" id="probabilityWrap">
+                                    <div class="wkl-label-row">
+                                        <label for="probability" class="wkl-label" data-i18n="cfg_custom_prob">Custom Word Chance</label>
+                                        <span class="wkl-slider-value" id="probabilityValue" dir="ltr">0%</span>
+                                    </div>
+                                    <div class="wkl-slider-wrap" dir="ltr">
+                                        <input type="range" class="wkl-range" min="0" max="1" step="0.05" value="0" id="probability" style="--wkl-pct: 0%">
+                                    </div>
+                                    <div class="wkl-slider-scale" dir="ltr" aria-hidden="true">
+                                        <span>0%</span>
+                                        <span>50%</span>
+                                        <span>100%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </aside>
+        </div>
+
+        <!-- 3. Prominent Bottom Start Game Bar (Sticky on Mobile) -->
+        <footer class="wkl-start-bar" id="lobbyStartBar">
+            <div class="wkl-start-info">
+                <span class="wkl-start-status-icon" id="startStatusIcon" aria-hidden="true">
+                    <svg class="wkl-icon-wait" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    <svg class="wkl-icon-ready d-none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                        <polyline points="22 4 12 14.01 9 11.01"/>
+                    </svg>
+                </span>
+                <div class="wkl-start-copy">
+                    <p class="wkl-start-hint wk-start-hint" id="startHintText" data-i18n="hint_min_players">At least 2 players are needed to start.</p>
+                    <span class="wkl-min-req" id="startMinReqText">Min 2 players · 0/2</span>
+                </div>
+            </div>
+
+            <button type="button" class="wkl-start-btn" id="startGame" disabled>
+                <svg class="wkl-play-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M7.5 4.8c0-1.15 1.24-1.87 2.24-1.3l11.2 6.45c1 .58 1 2.02 0 2.6L9.74 19c-1 .57-2.24-.15-2.24-1.3V4.8z"/>
+                </svg>
+                <svg class="wkl-replay-icon d-none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                    <polyline points="21 3 21 9 15 9"/>
+                </svg>
+                <span id="startGameLabel" data-i18n="btn_start_game">Start Game!</span>
+            </button>
+        </footer>
+    </div>
+</section>

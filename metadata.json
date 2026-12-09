@@ -1,0 +1,8 @@
+{
+  "name": "یاری وێنەکێشان",
+  "description": "A Kurdish (Sorani) real-time multiplayer drawing and guessing game powered by Express and Socket.io.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,74 @@
+<section class="container-fluid d-none" id="gameZone">
+    <div class="game-header">
+        <div class="timer-circle" id="timerCircle" aria-label="کاتژمێر">
+            <span id="clock">0</span>
+        </div>
+        <div class="word-section">
+            <div class="guess-label" id="guessLabel">هەڵبژاردنی وشە</div>
+            <div id="wordDiv" class="word-underlines"></div>
+        </div>
+        <div class="header-right">
+            <div class="round-badge">
+                <span id="roundDisplay">خولی 1 لە 3</span>
+            </div>
+            <button class="chat-toggle-btn wkaud-game-btn" id="gameAudioBtn" type="button" title="Sound & Music" aria-label="Sound Settings">
+                <svg class="icon-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                </svg>
+                <svg class="icon-off d-none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <line x1="23" y1="9" x2="17" y2="15"/>
+                    <line x1="17" y1="9" x2="23" y2="15"/>
+                </svg>
+            </button>
+            <button class="chat-toggle-btn" id="chatToggle" type="button" title="شاردنەوەی چات" aria-label="شاردنەوەی چات">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="game-main-container">
+        <div class="canvas-column">
+            <div class="canvas-container">
+                <div id="sketchpad"></div>
+
+                <!-- Round-end results overlay — covers the canvas during the 5-second results phase -->
+                <div id="roundEndOverlay" class="round-end-overlay d-none">
+                    <div class="round-end-card">
+                        <div class="round-end-word-row">
+                            <span class="round-end-label">وشەکە بوو:</span>
+                            <span id="revealedWord" class="round-end-revealed"></span>
+                        </div>
+                        <div id="roundEndReason" class="round-end-reason"></div>
+                        <div id="roundEndList" class="round-end-list"></div>
+                        <div id="roundEndNext" class="round-end-next">نۆرەی داهاتوو بەم زووانە دەست پێدەکات...</div>
+                    </div>
+                </div>
+
+                <div class="tools-overlay">
+                    <%- include('tools') %>
+                </div>
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <div class="players-panel">
+                <div class="players-header">
+                    <span>یاریزانەکان</span>
+                    <span id="liveRoomCode" class="room-code-pill d-none" title="کۆدی ژوور"></span>
+                </div>
+                <div class="players" aria-live="polite"></div>
+            </div>
+            <div class="chat-panel d-flex flex-column">
+                <div class="messages flex-grow-1" aria-live="polite"></div>
+                <form id="sendMessage" class="chat-input-form" autocomplete="off">
+                    <input class="form-control chat-input" type="text" maxlength="120" placeholder="مەزندەکەت لێرە بنووسە..." aria-label="نامەی چات">
+                </form>
+            </div>
+        </div>
+    </div>
+</section>

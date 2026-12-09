@@ -1,0 +1,613 @@
+<!-- ════════════════════════════════════════════════════════════════════════
+     1. CHOOSE A MODE MODAL (Play Button Popup — Reference Image 1)
+     ════════════════════════════════════════════════════════════════════════ -->
+<div class="wk-modal-backdrop d-none" id="playModeModal" role="dialog" aria-modal="true" aria-labelledby="playModalTitle">
+    <div class="wk-modal-shell">
+        <div class="wk-modal-card wk-play-modal-card">
+            <div class="wk-modal-header">
+                <button type="button" class="wk-back-icon-btn d-none" id="playModalBackBtn" aria-label="Back">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m15 18-6-6 6-6"/>
+                    </svg>
+                </button>
+                <span class="wk-header-spark" aria-hidden="true"></span>
+                <h2 class="wk-modal-title" id="playModalTitle" data-i18n="choose_mode_title">Choose a Mode</h2>
+                <button type="button" class="wk-close-btn" data-close-modal="playModeModal" aria-label="Close">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round">
+                        <path d="M18 6 6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="wk-modal-body">
+                <!-- VIEW A: Mode Selection (Public Game / Create Room) -->
+                <div id="modeSelectView">
+                    <!-- Quick Player Name & Avatar Strip -->
+                    <div class="wk-quick-profile">
+                        <button type="button" class="wk-quick-avatar-btn" id="quickAvatarBtn" title="Customize Avatar" aria-label="Customize Avatar">
+                            <img id="quickAvatarImg" src="https://api.dicebear.com/9.x/bottts/svg?seed=default" alt="Avatar" referrerPolicy="no-referrer">
+                            <span class="wk-avatar-edit-dot" aria-hidden="true">✎</span>
+                        </button>
+                        <div class="wk-quick-name-wrap">
+                            <label for="quickPlayerName" class="wk-sr-only" data-i18n="label_name">Your Name</label>
+                            <input type="text" class="wk-input wk-quick-name-input" id="quickPlayerName" maxlength="24" placeholder="Enter your name..." data-i18n-placeholder="placeholder_name">
+                        </div>
+                    </div>
+
+                    <!-- Large Selectable Mode Cards -->
+                    <div class="wk-mode-cards">
+                        <button type="button" class="wk-mode-card wk-mode-public" id="choosePublicGameBtn">
+                            <div class="wk-mode-icon" aria-hidden="true">
+                                <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <path d="M2 12h20"/>
+                                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                                    <path d="M4.5 7.5h15"/>
+                                    <path d="M4.5 16.5h15"/>
+                                </svg>
+                            </div>
+                            <span class="wk-mode-divider" aria-hidden="true"></span>
+                            <div class="wk-mode-copy">
+                                <span class="wk-mode-title" data-i18n="public_game_title">Public Game</span>
+                                <span class="wk-mode-desc" data-i18n="public_game_desc">Join a random available room and play with other online players.</span>
+                            </div>
+                            <span class="wk-mode-arrow" aria-hidden="true">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="m9 18 6-6-6-6"/>
+                                </svg>
+                            </span>
+                        </button>
+
+                        <button type="button" class="wk-mode-card wk-mode-create" id="chooseCreateRoomBtn">
+                            <div class="wk-mode-icon wk-mode-icon-plus" aria-hidden="true">
+                                <span class="wk-plus-sparks"></span>
+                                <span class="wk-plus-circle">
+                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7B1FE0" stroke-width="4" stroke-linecap="round">
+                                        <path d="M12 5v14M5 12h14"/>
+                                    </svg>
+                                </span>
+                            </div>
+                            <span class="wk-mode-divider" aria-hidden="true"></span>
+                            <div class="wk-mode-copy">
+                                <span class="wk-mode-title" data-i18n="create_room_title">Create Room</span>
+                                <span class="wk-mode-desc" data-i18n="create_room_desc">Create your own private room and invite friends.</span>
+                            </div>
+                            <span class="wk-mode-arrow" aria-hidden="true">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="m9 18 6-6-6-6"/>
+                                </svg>
+                            </span>
+                        </button>
+                    </div>
+
+                    <!-- Optional Match Settings Filter Strip (clean collapsible) -->
+                    <div class="wk-filter-bar">
+                        <button type="button" class="wk-filter-toggle" id="matchFilterToggle" aria-expanded="false" aria-controls="matchFilterPanel">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+                            </svg>
+                            <span data-i18n="match_filters_label">Public Match Filters:</span>
+                            <strong id="matchFilterSummary" data-i18n="match_filters_any">Any</strong>
+                            <svg class="wk-filter-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
+                        </button>
+                        <div class="wk-filter-panel d-none" id="matchFilterPanel">
+                            <div class="wk-form-group">
+                                <label class="wk-field-label" for="matchLangFilter" data-i18n="cfg_word_lang">Word Language</label>
+                                <select class="wk-select wk-select-sm" id="matchLangFilter">
+                                    <option value="any" selected data-i18n="lang_any">Any Language</option>
+                                    <option value="kurdish">کوردی (Sorani)</option>
+                                    <option value="english">English</option>
+                                </select>
+                            </div>
+                            <div class="wk-form-group">
+                                <label class="wk-field-label" for="matchDiffFilter" data-i18n="cfg_difficulty">Word Difficulty</label>
+                                <select class="wk-select wk-select-sm" id="matchDiffFilter">
+                                    <option value="all" selected data-i18n="diff_all">All Words</option>
+                                    <option value="easy" data-i18n="diff_easy">Easy (Short)</option>
+                                    <option value="medium" data-i18n="diff_medium">Medium</option>
+                                    <option value="hard" data-i18n="diff_hard">Hard (Long)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Join by Room Code Shortcut -->
+                    <div class="wk-join-code-row">
+                        <input type="text" class="wk-input wk-code-input" id="roomCode" maxlength="10" placeholder="Room code (e.g. A1B2C3)" data-i18n-placeholder="placeholder_code">
+                        <button type="button" class="wk-mini-btn wk-mini-green" id="joinByCode" data-i18n="btn_join_code">Join Code</button>
+                    </div>
+                </div>
+
+                <!-- VIEW C: Create Room Settings Form (Modern WenaKesh Design) -->
+                <form id="createRoomView" class="wk-create-form wkl-create-form d-none">
+                    <!-- Room Type Selector Cards -->
+                    <div class="wkl-create-section">
+                        <span class="wkl-section-label" data-i18n="cfg_room_type">Room Type</span>
+                        <input type="hidden" id="createVisibility" value="private">
+                        <div class="wk-room-type-grid wkl-type-grid" role="radiogroup" aria-label="Room Type">
+                            <button type="button" class="wk-type-card wk-type-public wkl-type-card" id="selectPublicRoomType" data-room-type="public" role="radio" aria-checked="false">
+                                <span class="wkl-type-icon wkl-type-icon-public" aria-hidden="true">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <path d="M2 12h20"/>
+                                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                                    </svg>
+                                </span>
+                                <span class="wkl-type-copy">
+                                    <span class="wk-type-title wkl-type-title" data-i18n="vis_public_short">Public Room</span>
+                                    <span class="wk-type-desc wkl-type-desc" data-i18n="type_public_desc">Discoverable in matchmaking. Auto-starts when min players join.</span>
+                                </span>
+                                <span class="wkl-type-check" aria-hidden="true">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"/>
+                                    </svg>
+                                </span>
+                            </button>
+
+                            <button type="button" class="wk-type-card wk-type-private wkl-type-card is-selected" id="selectPrivateRoomType" data-room-type="private" role="radio" aria-checked="true">
+                                <span class="wkl-type-icon wkl-type-icon-private" aria-hidden="true">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                    </svg>
+                                </span>
+                                <span class="wkl-type-copy">
+                                    <span class="wk-type-title wkl-type-title" data-i18n="vis_private_short">Private Room</span>
+                                    <span class="wk-type-desc wkl-type-desc" data-i18n="type_private_desc">Hidden from matchmaking. Join only with code or invite link.</span>
+                                </span>
+                                <span class="wkl-type-check" aria-hidden="true">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"/>
+                                    </svg>
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="wkl-hairline" aria-hidden="true"></div>
+
+                    <div class="wkl-create-section">
+                        <span class="wkl-section-label" data-i18n="lobby_sec_match">Match Setup</span>
+                        <div class="wkl-fields-grid">
+                            <div class="wkl-field">
+                                <label class="wkl-label" for="createMaxPlayers" data-i18n="cfg_max_players">Max Players</label>
+                                <div class="wkl-select-wrap">
+                                    <select class="wkl-select" id="createMaxPlayers">
+                                        <option value="2">2</option>
+                                        <option value="3">3</option>
+                                        <option value="4">4</option>
+                                        <option value="6">6</option>
+                                        <option value="8" selected>8</option>
+                                        <option value="10">10</option>
+                                        <option value="12">12</option>
+                                    </select>
+                                    <svg class="wkl-select-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                </div>
+                            </div>
+
+                            <div class="wkl-field">
+                                <label class="wkl-label" for="createRounds" data-i18n="cfg_rounds">Rounds</label>
+                                <div class="wkl-select-wrap">
+                                    <select class="wkl-select" id="createRounds">
+                                        <option value="1">1</option>
+                                        <option value="2">2</option>
+                                        <option value="3" selected>3</option>
+                                        <option value="4">4</option>
+                                        <option value="5">5</option>
+                                        <option value="6">6</option>
+                                        <option value="8">8</option>
+                                        <option value="10">10</option>
+                                    </select>
+                                    <svg class="wkl-select-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                </div>
+                            </div>
+
+                            <div class="wkl-field">
+                                <label class="wkl-label" for="createTime" data-i18n="cfg_draw_time">Drawing Time (s)</label>
+                                <div class="wkl-select-wrap">
+                                    <select class="wkl-select" id="createTime">
+                                        <option value="30">30s</option>
+                                        <option value="40">40s</option>
+                                        <option value="50">50s</option>
+                                        <option value="60">60s</option>
+                                        <option value="70">70s</option>
+                                        <option value="80" selected>80s</option>
+                                        <option value="90">90s</option>
+                                        <option value="100">100s</option>
+                                        <option value="120">120s</option>
+                                        <option value="150">150s</option>
+                                        <option value="180">180s</option>
+                                    </select>
+                                    <svg class="wkl-select-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                </div>
+                            </div>
+
+                            <div class="wkl-field" id="createMinPlayersGroup">
+                                <label class="wkl-label" for="createMinPlayers" data-i18n="cfg_min_players">Min Players to Start</label>
+                                <div class="wkl-select-wrap">
+                                    <select class="wkl-select" id="createMinPlayers">
+                                        <option value="2" selected>2</option>
+                                        <option value="3">3</option>
+                                        <option value="4">4</option>
+                                        <option value="5">5</option>
+                                        <option value="6">6</option>
+                                    </select>
+                                    <svg class="wkl-select-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                </div>
+                            </div>
+
+                            <div class="wkl-field">
+                                <label class="wkl-label" for="createDifficulty" data-i18n="cfg_difficulty">Word Difficulty</label>
+                                <div class="wkl-select-wrap">
+                                    <select class="wkl-select" id="createDifficulty">
+                                        <option value="all" selected data-i18n="diff_all">All Words</option>
+                                        <option value="easy" data-i18n="diff_easy">Easy (Short)</option>
+                                        <option value="medium" data-i18n="diff_medium">Medium</option>
+                                        <option value="hard" data-i18n="diff_hard">Hard (Long)</option>
+                                    </select>
+                                    <svg class="wkl-select-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                </div>
+                            </div>
+
+                            <div class="wkl-field">
+                                <label class="wkl-label" for="createWordLang" data-i18n="cfg_word_lang">Word Language</label>
+                                <div class="wkl-select-wrap">
+                                    <select class="wkl-select" id="createWordLang">
+                                        <option value="kurdish" selected>کوردی (Sorani)</option>
+                                        <option value="english">English</option>
+                                    </select>
+                                    <svg class="wkl-select-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="wkl-hairline" aria-hidden="true"></div>
+
+                    <!-- Word Category Selection Section -->
+                    <div class="wkl-create-section wkc-section" id="createCategoriesSection">
+                        <div class="wkc-head">
+                            <div class="wkc-head-title">
+                                <span class="wkl-section-label" data-i18n="cfg_categories">Select Word Categories</span>
+                                <span class="wkc-summary" id="createCatSummary" aria-live="polite">All · 754 words</span>
+                            </div>
+                            <div class="wkc-actions">
+                                <button type="button" class="wkc-action-link" id="createCatSelectAll" data-i18n="btn_select_all">Select All</button>
+                                <span class="wkc-action-sep" aria-hidden="true">·</span>
+                                <button type="button" class="wkc-action-link is-muted" id="createCatClearAll" data-i18n="btn_clear_all">Clear All</button>
+                            </div>
+                        </div>
+                        <div class="wkc-grid wkc-grid-create" id="createCategoriesGrid" role="group" aria-label="Select Word Categories"></div>
+                    </div>
+
+                    <button type="submit" class="wkl-primary-btn wkl-create-submit wk-btn-purple" id="createRoom">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 5v14M5 12h14"/>
+                        </svg>
+                        <span id="createRoomSubmitText" data-i18n="btn_create_private">Create Private Room</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Quick Bottom Action Bar (matching Reference Image 1) -->
+        <div class="wk-modal-dock" aria-label="Quick Menu">
+            <button type="button" class="wk-dock-btn wk-dock-green" data-open-modal="tutorialModal">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1z"/></svg>
+                <span data-i18n="btn_tutorial">Tutorial</span>
+            </button>
+            <button type="button" class="wk-dock-btn wk-dock-cyan" data-open-modal="aboutModal">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                <span data-i18n="btn_about">About</span>
+            </button>
+            <button type="button" class="wk-dock-btn wk-dock-red" data-open-modal="quitModal">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.09 15.59 11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5a2 2 0 0 0-2 2v4h2V5h14v14H5v-4H3v4a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+                <span data-i18n="btn_quit">Quit</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     2. SETTINGS & AVATAR PROFILE MODAL
+     ════════════════════════════════════════════════════════════════════════ -->
+<div class="wk-modal-backdrop d-none" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="wk-modal-shell">
+        <div class="wk-modal-card">
+            <div class="wk-modal-header">
+                <span class="wk-header-spark" aria-hidden="true"></span>
+                <h2 class="wk-modal-title" id="settingsModalTitle" data-i18n="settings_title">Settings</h2>
+                <button type="button" class="wk-close-btn" data-close-modal="settingsModal" aria-label="Close">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="wk-modal-body">
+                <div class="wk-profile-editor">
+                    <div class="wk-avatar-frame wk-avatar-frame-lg">
+                        <img id="avatar" src="https://api.dicebear.com/9.x/bottts/svg?seed=default" alt="Avatar" referrerPolicy="no-referrer">
+                    </div>
+                    <div class="wk-profile-fields">
+                        <div class="wk-form-group">
+                            <label class="wk-field-label" for="playerName" data-i18n="label_name">Your Name</label>
+                            <input type="text" class="wk-input" id="playerName" maxlength="24" placeholder="Enter your name..." data-i18n-placeholder="placeholder_name">
+                        </div>
+                        <div class="wk-form-grid wk-form-grid-2">
+                            <div class="wk-form-group">
+                                <label class="wk-field-label" for="style" data-i18n="label_avatar_style">Avatar Style</label>
+                                <select class="wk-select" id="style">
+                                    <option value="Bottts" selected>Bottts</option>
+                                    <option value="Fun-emoji">Fun Emoji</option>
+                                    <option value="Adventurer">Adventurer</option>
+                                    <option value="Pixel-art">Pixel Art</option>
+                                    <option value="Thumbs">Thumbs</option>
+                                </select>
+                            </div>
+                            <div class="wk-form-group">
+                                <label class="wk-field-label" for="bgColor" data-i18n="label_avatar_bg">Background</label>
+                                <input type="color" class="wk-color-input w-100" id="bgColor" value="#FFFFFF">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="wk-divider">
+
+                <div class="wkaud-panel" aria-label="Sound and Music Settings">
+                    <div class="wkaud-head">
+                        <span class="wkaud-title" data-i18n="audio_section_title">Sound &amp; Music</span>
+                        <button type="button" class="wkaud-mute-btn" id="prefMuteAllBtn" aria-pressed="false">
+                            <svg class="wkaud-mute-off" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                                <line x1="23" y1="9" x2="17" y2="15"/>
+                                <line x1="17" y1="9" x2="23" y2="15"/>
+                            </svg>
+                            <svg class="wkaud-mute-on d-none" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                            </svg>
+                            <span id="prefMuteAllText" data-i18n="btn_mute_all">Mute All</span>
+                        </button>
+                    </div>
+
+                    <div class="wkaud-card" id="prefMusicCard">
+                        <div class="wkaud-card-top">
+                            <div class="wkaud-label-group">
+                                <span class="wkaud-icon wkaud-icon-music" aria-hidden="true">
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+                                    </svg>
+                                </span>
+                                <span class="wkaud-label" data-i18n="pref_music">Background Music</span>
+                            </div>
+                            <button type="button" class="wk-switch is-on" id="prefMusicSwitch" role="switch" aria-checked="true" aria-label="Background Music">
+                                <span class="wk-switch-thumb"></span>
+                            </button>
+                        </div>
+                        <div class="wkaud-slider-row">
+                            <label class="wk-sr-only" for="prefMusicVolume" data-i18n="pref_music_vol">Music Volume</label>
+                            <div class="wkaud-range-wrap" dir="ltr">
+                                <input type="range" class="wkaud-range wkaud-range-music" id="prefMusicVolume" min="0" max="100" step="1" value="45" style="--wkaud-pct: 45%">
+                            </div>
+                            <span class="wkaud-vol-val" id="prefMusicVolText" dir="ltr">45%</span>
+                        </div>
+                    </div>
+
+                    <div class="wkaud-card" id="prefSoundCard">
+                        <div class="wkaud-card-top">
+                            <div class="wkaud-label-group">
+                                <span class="wkaud-icon wkaud-icon-sfx" aria-hidden="true">
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                                    </svg>
+                                </span>
+                                <span class="wkaud-label" data-i18n="pref_sound">Sound Effects</span>
+                            </div>
+                            <button type="button" class="wk-switch is-on" id="prefSoundSwitch" role="switch" aria-checked="true" aria-label="Sound Effects">
+                                <span class="wk-switch-thumb"></span>
+                            </button>
+                        </div>
+                        <div class="wkaud-slider-row">
+                            <label class="wk-sr-only" for="prefSoundVolume" data-i18n="pref_sound_vol">SFX Volume</label>
+                            <div class="wkaud-range-wrap" dir="ltr">
+                                <input type="range" class="wkaud-range wkaud-range-sfx" id="prefSoundVolume" min="0" max="100" step="1" value="80" style="--wkaud-pct: 80%">
+                            </div>
+                            <span class="wkaud-vol-val" id="prefSoundVolText" dir="ltr">80%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="wk-pref-rows mt-2">
+                    <div class="wk-pref-row">
+                        <label class="wk-pref-label" for="prefUiLang" data-i18n="pref_lang">Menu Language</label>
+                        <select class="wk-select wk-select-compact" id="prefUiLang">
+                            <option value="en">English</option>
+                            <option value="ku">کوردی (سۆرانی)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="button" class="wk-btn wk-btn-play w-100 mt-3" data-close-modal="settingsModal">
+                    <span class="wk-btn-text" data-i18n="btn_save">Save</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     3. TUTORIAL MODAL
+     ════════════════════════════════════════════════════════════════════════ -->
+<div class="wk-modal-backdrop d-none" id="tutorialModal" role="dialog" aria-modal="true" aria-labelledby="tutorialModalTitle">
+    <div class="wk-modal-shell">
+        <div class="wk-modal-card">
+            <div class="wk-modal-header wk-header-orange">
+                <span class="wk-header-spark" aria-hidden="true"></span>
+                <h2 class="wk-modal-title" id="tutorialModalTitle" data-i18n="tutorial_title">How to Play</h2>
+                <button type="button" class="wk-close-btn" data-close-modal="tutorialModal" aria-label="Close">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="wk-modal-body">
+                <ol class="wk-steps-list">
+                    <li class="wk-step-item">
+                        <span class="wk-step-num">1</span>
+                        <div>
+                            <strong data-i18n="tut_s1_title">Pick a Word (15s)</strong>
+                            <p data-i18n="tut_s1_desc">On your turn, pick 1 of 3 secret words within 15 seconds — or the server picks one automatically.</p>
+                        </div>
+                    </li>
+                    <li class="wk-step-item">
+                        <span class="wk-step-num">2</span>
+                        <div>
+                            <strong data-i18n="tut_s2_title">Draw It! (80s)</strong>
+                            <p data-i18n="tut_s2_desc">Use colors and brush sizes to illustrate the word without typing it in chat.</p>
+                        </div>
+                    </li>
+                    <li class="wk-step-item">
+                        <span class="wk-step-num">3</span>
+                        <div>
+                            <strong data-i18n="tut_s3_title">Guess Fast for More Points</strong>
+                            <p data-i18n="tut_s3_desc">Correct guesses score 50 + 250 × (time left / 80). The first player to guess gets +50 bonus points! Kurdish & Arabic letters (ي/ی, ك/ک) count the same.</p>
+                        </div>
+                    </li>
+                    <li class="wk-step-item">
+                        <span class="wk-step-num">4</span>
+                        <div>
+                            <strong data-i18n="tut_s4_title">Drawer Bonus & Podium</strong>
+                            <p data-i18n="tut_s4_desc">The drawer earns the average score of all other players that turn. After 3 rounds, the top 3 climb the podium!</p>
+                        </div>
+                    </li>
+                </ol>
+                <button type="button" class="wk-btn wk-btn-play w-100 mt-2" data-close-modal="tutorialModal">
+                    <span class="wk-btn-text" data-i18n="btn_got_it">Got It!</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     5. ABOUT MODAL (WenaKesh & Rahand Technology)
+     ════════════════════════════════════════════════════════════════════════ -->
+<div class="wk-modal-backdrop d-none" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutModalTitle">
+    <div class="wk-modal-shell wka-shell">
+        <div class="wk-modal-card wka-card">
+            <div class="wk-modal-header wka-header">
+                <h2 class="wk-modal-title wka-title" id="aboutModalTitle" data-i18n="about_title">About WenaKesh 🎨</h2>
+                <button type="button" class="wk-close-btn wka-close-btn" data-close-modal="aboutModal" aria-label="Close">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="wk-modal-body wka-body">
+                <!-- Hero Intro -->
+                <div class="wka-intro">
+                    <div class="wka-wordmark" dir="ltr" aria-hidden="true">
+                        <span class="wk-ch wk-ch-w">W</span><span class="wk-ch wk-ch-e1">e</span><span class="wk-ch wk-ch-n">n</span><span class="wk-ch wk-ch-a">a</span><span class="wk-ch wk-ch-k">K</span><span class="wk-ch wk-ch-e2">e</span><span class="wk-ch wk-ch-s">s</span><span class="wk-ch wk-ch-h">h</span>
+                    </div>
+                    <p class="wka-tagline" data-i18n="about_tagline">Where creativity meets fun, and every drawing tells a story!</p>
+                    <p class="wk-about-lead wka-lead" data-i18n="about_desc">WenaKesh (وێنەکێش) is an exciting real-time multiplayer drawing and guessing game that brings friends, families, and players together through creativity, imagination, and friendly competition.</p>
+                    <p class="wka-sublead" data-i18n="about_subdesc">Whether you're a talented artist or simply love guessing, WenaKesh offers endless entertainment in Central Kurdish (Sorani) and English.</p>
+                </div>
+
+                <!-- What Makes WenaKesh Special -->
+                <section class="wka-section" aria-labelledby="aboutSpecialHeading">
+                    <h3 class="wka-section-title" id="aboutSpecialHeading" data-i18n="about_special_title">✨ What Makes WenaKesh Special?</h3>
+                    <ul class="wka-features-grid">
+                        <li class="wka-feature-item">
+                            <span class="wka-feature-icon" aria-hidden="true">🎨</span>
+                            <div class="wka-feature-copy">
+                                <strong data-i18n="about_f1_title">Draw &amp; Create:</strong>
+                                <span data-i18n="about_f1_desc">Express your creativity with interactive drawing tools.</span>
+                            </div>
+                        </li>
+                        <li class="wka-feature-item">
+                            <span class="wka-feature-icon" aria-hidden="true">🌍</span>
+                            <div class="wka-feature-copy">
+                                <strong data-i18n="about_f2_title">Multiplayer Fun:</strong>
+                                <span data-i18n="about_f2_desc">Create rooms and play with friends in real time.</span>
+                            </div>
+                        </li>
+                        <li class="wka-feature-item">
+                            <span class="wka-feature-icon" aria-hidden="true">🧠</span>
+                            <div class="wka-feature-copy">
+                                <strong data-i18n="about_f3_title">Endless Words:</strong>
+                                <span data-i18n="about_f3_desc">Explore 750+ Kurdish and 740+ English words.</span>
+                            </div>
+                        </li>
+                        <li class="wka-feature-item">
+                            <span class="wka-feature-icon" aria-hidden="true">🏆</span>
+                            <div class="wka-feature-copy">
+                                <strong data-i18n="about_f4_title">Compete &amp; Win:</strong>
+                                <span data-i18n="about_f4_desc">Earn points, climb the leaderboard, and become the champion.</span>
+                            </div>
+                        </li>
+                        <li class="wka-feature-item">
+                            <span class="wka-feature-icon" aria-hidden="true">⚡</span>
+                            <div class="wka-feature-copy">
+                                <strong data-i18n="about_f5_title">Real-Time Experience:</strong>
+                                <span data-i18n="about_f5_desc">Enjoy Socket.IO-powered multiplayer gameplay.</span>
+                            </div>
+                        </li>
+                        <li class="wka-feature-item">
+                            <span class="wka-feature-icon" aria-hidden="true">🌐</span>
+                            <div class="wka-feature-copy">
+                                <strong data-i18n="about_f6_title">Two Languages:</strong>
+                                <span data-i18n="about_f6_desc">Play in Kurdish or English.</span>
+                            </div>
+                        </li>
+                    </ul>
+                </section>
+
+                <!-- Our Mission -->
+                <section class="wka-mission" aria-labelledby="aboutMissionHeading">
+                    <h3 class="wka-mission-title" id="aboutMissionHeading" data-i18n="about_mission_title">💙 Our Mission</h3>
+                    <p class="wka-mission-text" data-i18n="about_mission_desc">Our mission is to bring people together through creativity, entertainment, and the Kurdish language, making online gaming more accessible, enjoyable, and exciting for everyone.</p>
+                </section>
+
+                <!-- Footer Signature & Action -->
+                <footer class="wka-footer">
+                    <p class="wka-made-with">
+                        <span data-i18n="about_made_with">Made with ❤️ by</span>
+                        <strong class="wka-made-brand" dir="ltr">Rahand Technology</strong>
+                    </p>
+                    <p class="wka-copyright" dir="ltr" data-i18n="about_copyright">© 2026 WenaKesh. All Rights Reserved.</p>
+                    <button type="button" class="wka-close-cta" data-close-modal="aboutModal" data-i18n="btn_close">Close</button>
+                </footer>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     6. QUIT CONFIRMATION & GOODBYE MODAL
+     ════════════════════════════════════════════════════════════════════════ -->
+<div class="wk-modal-backdrop d-none" id="quitModal" role="dialog" aria-modal="true" aria-labelledby="quitModalTitle">
+    <div class="wk-modal-shell">
+        <div class="wk-modal-card wk-modal-sm">
+            <div class="wk-modal-header wk-header-red">
+                <span class="wk-header-spark" aria-hidden="true"></span>
+                <h2 class="wk-modal-title" id="quitModalTitle" data-i18n="quit_title">Leave WenaKesh?</h2>
+                <button type="button" class="wk-close-btn" data-close-modal="quitModal" aria-label="Close">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="wk-modal-body text-center">
+                <div id="quitAskView">
+                    <p class="wk-modal-sub" data-i18n="quit_desc">Are you sure you want to exit the main menu?</p>
+                    <div class="wk-modal-footer-row justify-content-center">
+                        <button type="button" class="wk-mini-btn wk-mini-green" data-close-modal="quitModal" data-i18n="btn_stay">Stay & Play</button>
+                        <button type="button" class="wk-mini-btn wk-mini-red" id="confirmQuitBtn" data-i18n="btn_leave">Exit</button>
+                    </div>
+                </div>
+                <div id="quitByeView" class="d-none">
+                    <p class="wk-about-lead mb-2" data-i18n="quit_bye">Thanks for playing WenaKesh! See you next round.</p>
+                    <button type="button" class="wk-mini-btn wk-mini-blue mt-2" id="returnFromQuitBtn" data-i18n="btn_back_menu">Back to Main Menu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

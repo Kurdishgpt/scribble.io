@@ -1,0 +1,239 @@
+<!-- ════════════════════════════════════════════════════════════════════════
+     FULL-SCREEN ANIMATED PUBLIC MATCHMAKING SEARCHING SCREEN
+     ════════════════════════════════════════════════════════════════════════ -->
+<section class="wk-search-screen d-none" id="searchingScreen" aria-live="polite" aria-label="Finding Your Game">
+    <!-- Top Mini Bar -->
+    <header class="wk-search-topbar">
+        <div class="wk-lobby-brand" dir="ltr">
+            <span class="wk-ch wk-ch-w">W</span><span class="wk-ch wk-ch-e1">e</span><span class="wk-ch wk-ch-n">n</span><span class="wk-ch wk-ch-a">a</span><span class="wk-ch wk-ch-k">K</span><span class="wk-ch wk-ch-e2">e</span><span class="wk-ch wk-ch-s">s</span><span class="wk-ch wk-ch-h">h</span>
+        </div>
+        <div class="wk-online-badge wk-online-badge-sm" role="status">
+            <span class="wk-online-dot" aria-hidden="true"></span>
+            <span data-i18n="online_label">Online:</span>
+            <span class="wk-online-count" id="searchOnlineVal">1</span>
+        </div>
+    </header>
+
+    <!-- Flanking Cartoon Mascots -->
+    <div class="wk-search-mascots wk-search-mascot-left" aria-hidden="true">
+        <svg viewBox="0 0 220 240" fill="none" xmlns="http://www.w3.org/2000/svg" class="wk-mascot-svg">
+            <g class="wk-bob-slow">
+                <path d="M22 240C22 180 44 144 74 138C46 116 48 68 82 50C114 33 158 50 168 88C176 114 166 140 148 152C170 154 190 166 190 184C190 198 168 206 148 204C152 216 154 228 154 240H22Z"
+                      fill="url(#sBlueGrad)" stroke="#081229" stroke-width="7.5" stroke-linejoin="round"/>
+                <path d="M76 70C88 58 108 54 122 59" stroke="rgba(255,255,255,0.45)" stroke-width="6.5" stroke-linecap="round"/>
+                <ellipse cx="106" cy="96" rx="6.5" ry="9" fill="#081229"/>
+                <ellipse cx="134" cy="93" rx="6.5" ry="9" fill="#081229"/>
+                <path d="M108 117C118 120 130 118 139 114C140 132 124 141 113 131C109 127 107 122 108 117Z" fill="#081229"/>
+                <path d="M114 127C120 122 129 122 134 128C127 135 119 135 114 127Z" fill="#F05252"/>
+            </g>
+            <g class="wk-spark-float">
+                <path d="M168 42l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="#FFDC1C" stroke="#081229" stroke-width="3.5" stroke-linejoin="round"/>
+            </g>
+            <defs>
+                <linearGradient id="sBlueGrad" x1="50" y1="45" x2="155" y2="235" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#38B6FF"/>
+                    <stop offset="1" stop-color="#0566E8"/>
+                </linearGradient>
+            </defs>
+        </svg>
+    </div>
+
+    <div class="wk-search-mascots wk-search-mascot-right" aria-hidden="true">
+        <svg viewBox="0 0 220 240" fill="none" xmlns="http://www.w3.org/2000/svg" class="wk-mascot-svg">
+            <g class="wk-bob-mid">
+                <path d="M62 240C62 184 82 148 106 142C76 128 70 84 96 60C122 35 170 40 188 72C202 98 196 128 176 144C202 158 214 192 214 240H62Z"
+                      fill="url(#sYellowGrad)" stroke="#081229" stroke-width="7.5" stroke-linejoin="round"/>
+                <ellipse cx="122" cy="96" rx="6.5" ry="9" fill="#081229"/>
+                <ellipse cx="152" cy="98" rx="6.5" ry="9" fill="#081229"/>
+                <path d="M122 118C134 122 146 122 156 118C154 136 138 144 127 136C122 132 121 125 122 118Z" fill="#081229"/>
+                <path d="M128 130C135 125 144 125 150 131C143 138 133 138 128 130Z" fill="#FF6B6B"/>
+            </g>
+            <g class="wk-spark-float">
+                <path d="M40 78L33 48L54 62L66 40L78 62L98 48L91 78H40Z" stroke="#FFDC1C" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/>
+            </g>
+            <defs>
+                <linearGradient id="sYellowGrad" x1="85" y1="45" x2="180" y2="235" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#FFE645"/>
+                    <stop offset="1" stop-color="#FF9E00"/>
+                </linearGradient>
+            </defs>
+        </svg>
+    </div>
+
+    <!-- Main Centered Searching Hub -->
+    <main class="wk-search-stage">
+        <div class="wk-search-card" id="searchCard">
+            <!-- Animated Orbital Searching Scene -->
+            <div class="wk-search-scene" aria-hidden="true">
+                <!-- Glowing pulsing aura rings -->
+                <span class="wk-search-glow"></span>
+                <span class="wk-search-ring wk-search-ring-1"></span>
+                <span class="wk-search-ring wk-search-ring-2"></span>
+
+                <!-- Rotating pencils orbit -->
+                <div class="wk-pencil-orbit">
+                    <!-- Yellow cartoon pencil (top-left) -->
+                    <svg class="wk-orbit-pencil wk-orbit-pencil-a" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <g transform="rotate(42 32 32)">
+                            <rect x="23" y="14" width="18" height="32" rx="2.5" fill="#FFC815" stroke="#081229" stroke-width="4.5"/>
+                            <path d="M23 9C23 6 26 4 29 4H35C38 4 41 6 41 9V14H23V9Z" fill="#FB6F84" stroke="#081229" stroke-width="4.5"/>
+                            <rect x="23" y="12" width="18" height="6" fill="#CBD5E1" stroke="#081229" stroke-width="3.5"/>
+                            <path d="M23 46L32 60L41 46H23Z" fill="#FAD2A7" stroke="#081229" stroke-width="4.5" stroke-linejoin="round"/>
+                            <path d="M28.5 54.5L32 60L35.5 54.5H28.5Z" fill="#081229"/>
+                        </g>
+                    </svg>
+                    <!-- Purple/cyan cartoon pencil (bottom-right) -->
+                    <svg class="wk-orbit-pencil wk-orbit-pencil-b" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <g transform="rotate(-138 32 32)">
+                            <rect x="23" y="14" width="18" height="32" rx="2.5" fill="#38BDF8" stroke="#081229" stroke-width="4.5"/>
+                            <path d="M23 9C23 6 26 4 29 4H35C38 4 41 6 41 9V14H23V9Z" fill="#C084FC" stroke="#081229" stroke-width="4.5"/>
+                            <rect x="23" y="12" width="18" height="6" fill="#E2E8F0" stroke="#081229" stroke-width="3.5"/>
+                            <path d="M23 46L32 60L41 46H23Z" fill="#FAD2A7" stroke="#081229" stroke-width="4.5" stroke-linejoin="round"/>
+                            <path d="M28.5 54.5L32 60L35.5 54.5H28.5Z" fill="#081229"/>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- Floating subtle stars -->
+                <span class="wk-orbit-star wk-orbit-star-1">★</span>
+                <span class="wk-orbit-star wk-orbit-star-2">✦</span>
+                <span class="wk-orbit-star wk-orbit-star-3">★</span>
+
+                <!-- Core mini sketch globe card -->
+                <div class="wk-search-core-badge">
+                    <svg class="wk-core-globe" width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M2 12h20"/>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                        <path d="M4.5 7.5h15"/>
+                        <path d="M4.5 16.5h15"/>
+                    </svg>
+                    <svg class="wk-core-check d-none" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 6 9 17l-5-5"/>
+                    </svg>
+                </div>
+
+                <!-- Sweeping animated cartoon magnifying glass -->
+                <div class="wk-magnifier-sweep" id="searchMagnifier">
+                    <svg width="86" height="86" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Handle -->
+                        <path d="M58 58L82 82" stroke="#081229" stroke-width="19" stroke-linecap="round"/>
+                        <path d="M58 58L82 82" stroke="#FF9414" stroke-width="11" stroke-linecap="round"/>
+                        <path d="M62 62L79 79" stroke="#FFDC52" stroke-width="3.5" stroke-linecap="round"/>
+                        <!-- Rim -->
+                        <circle cx="40" cy="40" r="25" fill="rgba(186, 230, 253, 0.45)" stroke="#081229" stroke-width="11"/>
+                        <circle cx="40" cy="40" r="25" stroke="#FFDC1C" stroke-width="5.5"/>
+                        <!-- Glossy glass shine -->
+                        <path d="M26 30C30 23 38 20 46 22" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" opacity="0.9"/>
+                        <circle cx="24" cy="37" r="2.3" fill="#ffffff" opacity="0.85"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Copy -->
+            <h2 class="wk-search-title" id="searchHeading" data-i18n="search_title">Finding Your Game...</h2>
+            <p class="wk-search-subtitle" id="searchSubtitle" data-i18n="search_subtitle">Searching for available public rooms. Please wait while we find players for you!</p>
+
+            <!-- Live 00:00 -> 01:00 Timer & Glowing Progress Bar -->
+            <div class="wk-timer-panel">
+                <div class="wk-timer-readout" dir="ltr">
+                    <span class="wk-timer-elapsed" id="searchTimerText">00:00</span>
+                    <span class="wk-timer-sep">/</span>
+                    <span class="wk-timer-max">01:00</span>
+                </div>
+                <div class="wk-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0" id="searchProgressTrack">
+                    <div class="wk-progress-fill" id="searchProgressBar"></div>
+                </div>
+            </div>
+
+            <!-- Real Backend Matchmaking Stats (never fake!) -->
+            <div class="wk-search-stats">
+                <div class="wk-stat-item">
+                    <span class="wk-stat-dot wk-dot-blue" aria-hidden="true"></span>
+                    <span id="searchWaitingCount" data-i18n="waiting_meta_single">1 player searching right now</span>
+                </div>
+                <span class="wk-stat-divider" aria-hidden="true">•</span>
+                <div class="wk-stat-item">
+                    <span class="wk-stat-dot wk-dot-green" aria-hidden="true"></span>
+                    <span id="searchOpenRoomsCount">0 open public rooms</span>
+                </div>
+            </div>
+            <p class="wk-search-filter-tag" id="searchFilterTag"></p>
+
+            <!-- Cancel Search Button -->
+            <div class="wk-search-actions">
+                <button type="button" class="wk-btn wk-btn-red wk-cancel-search-btn" id="cancelSearchScreenBtn">
+                    <span class="wk-btn-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round">
+                            <path d="M18 6 6 18M6 6l12 12"/>
+                        </svg>
+                    </span>
+                    <span class="wk-btn-text" data-i18n="btn_cancel_search">Cancel Search</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom spacer / subtle animated dots -->
+    <footer class="wk-search-footer" aria-hidden="true">
+        <span class="wk-loading-dots"><i></i><i></i><i></i></span>
+    </footer>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     ONE-MINUTE SEARCH TIMEOUT POPUP ("No Game Found!")
+     ════════════════════════════════════════════════════════════════════════ -->
+<div class="wk-modal-backdrop d-none" id="noGameFoundModal" role="dialog" aria-modal="true" aria-labelledby="noGameFoundTitle">
+    <div class="wk-modal-shell">
+        <div class="wk-modal-card wk-timeout-card">
+            <div class="wk-modal-header wk-header-orange">
+                <span class="wk-header-spark" aria-hidden="true"></span>
+                <h2 class="wk-modal-title" id="noGameFoundTitle" data-i18n="timeout_title">No Game Found!</h2>
+                <button type="button" class="wk-close-btn" id="timeoutCloseBtn" aria-label="Close">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round">
+                        <path d="M18 6 6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="wk-modal-body text-center wk-timeout-body">
+                <!-- Playful cartoon magnifying glass icon with '?' -->
+                <div class="wk-timeout-art" aria-hidden="true">
+                    <svg width="92" height="92" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="48" cy="48" r="44" fill="#FEF3C7" stroke="#F59E0B" stroke-width="3" stroke-dasharray="6 5"/>
+                        <path d="M56 56L76 76" stroke="#081229" stroke-width="15" stroke-linecap="round"/>
+                        <path d="M56 56L76 76" stroke="#FF9414" stroke-width="8" stroke-linecap="round"/>
+                        <circle cx="42" cy="42" r="22" fill="#FFFFFF" stroke="#081229" stroke-width="9"/>
+                        <circle cx="42" cy="42" r="22" stroke="#38BDF8" stroke-width="4"/>
+                        <text x="42" y="50" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="28" fill="#0B44D1">?</text>
+                    </svg>
+                </div>
+
+                <p class="wk-timeout-lead" data-i18n="timeout_desc">We couldn't find an available public room right now.</p>
+                <p class="wk-timeout-hint" data-i18n="timeout_sub">Open your own Public Room so online players can join you automatically, or try searching again!</p>
+
+                <div class="wk-timeout-actions">
+                    <button type="button" class="wk-btn wk-btn-play" id="timeoutCreateRoomBtn">
+                        <span class="wk-btn-icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round">
+                                <path d="M12 5v14M5 12h14"/>
+                            </svg>
+                        </span>
+                        <span class="wk-btn-text" data-i18n="btn_create_a_room">Create a Room</span>
+                    </button>
+
+                    <button type="button" class="wk-btn wk-btn-blue" id="timeoutTryAgainBtn">
+                        <span class="wk-btn-icon" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                                <path d="M21 3v6h-6"/>
+                            </svg>
+                        </span>
+                        <span class="wk-btn-text" data-i18n="btn_try_again">Try Again</span>
+                    </button>
+                </div>
+
+                <button type="button" class="wk-text-btn mt-3" id="timeoutBackMenuBtn" data-i18n="btn_back_menu">Back to Main Menu</button>
+            </div>
+        </div>
+    </div>
+</div>
