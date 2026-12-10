@@ -1,44 +1,18 @@
-<!-- WenaKesh Gaming Startup & Recovery Screen -->
+<!-- WenaKesh First-Open Startup Screen -->
 <div id="wkSplashLoader" class="wk-loader-overlay" role="status" aria-live="polite" aria-label="Loading WenaKesh">
-    <div class="wk-loader-bg" aria-hidden="true">
-        <div class="wk-loader-orb wk-loader-orb-blue"></div>
-        <div class="wk-loader-orb wk-loader-orb-purple"></div>
-        <div class="wk-loader-grid"></div>
-    </div>
-
-    <!-- Lightweight GPU-composited floating drawing icons -->
-    <div class="wk-loader-floaters" aria-hidden="true">
-        <svg class="wk-floater wk-f1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
-        </svg>
-        <svg class="wk-floater wk-f2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
-            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2Z"/>
-        </svg>
-        <svg class="wk-floater wk-f3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m12 3 2.1 5.2L19.5 9l-4.2 3.7L16.6 18 12 15.1 7.4 18l1.3-5.3L4.5 9l5.4-.8L12 3Z"/>
-        </svg>
-        <svg class="wk-floater wk-f4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9.06 11.9 8.05 10.89a2.89 2.89 0 0 1 0-4.08l5.12-5.12a2.89 2.89 0 0 1 4.08 0l2.04 2.04a2.89 2.89 0 0 1 0 4.08l-5.12 5.12a2.89 2.89 0 0 1-4.08 0Z"/>
-            <path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02Z"/>
-        </svg>
-        <svg class="wk-floater wk-f5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
-        </svg>
-        <svg class="wk-floater wk-f6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 17c3-6 5 6 8 0s5 6 8 0"/>
-        </svg>
+    <div class="wk-backdrop" aria-hidden="true">
+        <div class="wk-doodle-layer"></div>
+        <div class="wk-vignette"></div>
     </div>
 
     <div class="wk-loader-core">
-        <!-- Prominent Centered WenaKesh Logo + Sketch Pencil -->
         <div class="wk-loader-brand" dir="ltr" aria-label="WenaKesh">
-            <div class="wk-loader-logo-row">
-                <div class="wk-loader-wordmark">
-                    <span class="wk-ch wk-ch-w">W</span><span class="wk-ch wk-ch-e1">e</span><span class="wk-ch wk-ch-n">n</span><span class="wk-ch wk-ch-a">a</span><span class="wk-ch wk-ch-k">K</span><span class="wk-ch wk-ch-e2">e</span><span class="wk-ch wk-ch-s">s</span><span class="wk-ch wk-ch-h">h</span>
+            <div class="wk-logo-row">
+                <div class="wk-wordmark wk-splash-wordmark">
+                    <span class="wk-ch wk-sp-w">W</span><span class="wk-ch wk-sp-e1">e</span><span class="wk-ch wk-sp-n">n</span><span class="wk-ch wk-sp-a">a</span><span class="wk-ch wk-sp-k">K</span><span class="wk-ch wk-sp-e2">e</span><span class="wk-ch wk-sp-s">s</span><span class="wk-ch wk-sp-h">h</span>
                 </div>
-                <svg class="wk-loader-pencil" viewBox="0 0 96 116" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <g transform="rotate(26 50 56)">
+                <svg class="wk-logo-pencil wk-splash-pencil" viewBox="0 0 96 116" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <g transform="rotate(28 50 56)">
                         <rect x="34" y="24" width="30" height="58" rx="3" fill="#FFC815" stroke="#081229" stroke-width="6.5"/>
                         <line x1="44" y1="26" x2="44" y2="80" stroke="#FFE873" stroke-width="3.5"/>
                         <line x1="54" y1="26" x2="54" y2="80" stroke="#E09400" stroke-width="3.5"/>
@@ -49,36 +23,10 @@
                     </g>
                 </svg>
             </div>
-
-            <!-- Scribble.io inspired animated sketch trail -->
-            <svg class="wk-loader-sketch" viewBox="0 0 320 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <defs>
-                    <linearGradient id="wkSketchGrad" x1="10" y1="22" x2="310" y2="22" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#38BDF8"/>
-                        <stop offset="50%" stop-color="#A855F7"/>
-                        <stop offset="100%" stop-color="#FFDC1C"/>
-                    </linearGradient>
-                </defs>
-                <path class="wk-sketch-ghost" d="M18 28 C58 10, 92 38, 132 19 C165 4, 198 36, 238 17 C262 6, 284 18, 302 22" stroke="rgba(148, 163, 184, 0.2)" stroke-width="4" stroke-linecap="round"/>
-                <path class="wk-sketch-stroke" d="M18 28 C58 10, 92 38, 132 19 C165 4, 198 36, 238 17 C262 6, 284 18, 302 22" stroke="url(#wkSketchGrad)" stroke-width="4.5" stroke-linecap="round"/>
+            <svg class="wk-swoosh wk-splash-swoosh" viewBox="0 0 420 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M18 18C125 6 242 6 318 17C300 18 286 21 278 23C302 22 318 19 326 17" stroke="#FFDC1C" stroke-width="6" stroke-linecap="round"/>
+                <path d="M342 18C368 22 390 12 408 6" stroke="#FFDC1C" stroke-width="6.5" stroke-linecap="round"/>
             </svg>
-        </div>
-
-        <!-- Active Loading Panel -->
-        <div id="wkLoaderProgressWrap" class="wk-loader-progress-wrap">
-            <div class="wk-loader-status-row">
-                <span class="wk-loader-spinner" aria-hidden="true"></span>
-                <p id="wkLoaderMessage" class="wk-loader-message" dir="rtl" lang="ckb">خەریکی ئامادەکردنی یارییەکەین...</p>
-            </div>
-
-            <div class="wk-loader-bar-shell" dir="ltr" aria-hidden="true">
-                <div id="wkLoaderBarFill" class="wk-loader-bar-fill"></div>
-            </div>
-
-            <div class="wk-loader-meta-row" dir="ltr">
-                <span id="wkLoaderStage" class="wk-loader-stage">Preparing game studio</span>
-                <span id="wkLoaderPercent" class="wk-loader-percent">15%</span>
-            </div>
         </div>
 
         <!-- Error / Offline Recovery Panel (hidden unless startup fails or offline) -->

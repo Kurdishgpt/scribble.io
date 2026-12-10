@@ -15,16 +15,16 @@
 	},
 	"android": {
 		"allowMixedContent": false,
-		"backgroundColor": "#060919",
+		"backgroundColor": "#062888",
 		"captureInput": true,
 		"webContentsDebuggingEnabled": false
 	},
 	"plugins": {
 		"SplashScreen": {
-			"launchShowDuration": 650,
+			"launchShowDuration": 0,
 			"launchAutoHide": true,
-			"launchFadeOutDuration": 220,
-			"backgroundColor": "#060919",
+			"launchFadeOutDuration": 120,
+			"backgroundColor": "#062888",
 			"androidSplashResourceName": "splash",
 			"androidScaleType": "CENTER_CROP",
 			"showSpinner": false,

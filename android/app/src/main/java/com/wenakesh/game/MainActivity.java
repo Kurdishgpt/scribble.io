@@ -8,10 +8,15 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.CapConfig;
@@ -28,10 +33,14 @@ public class MainActivity extends BridgeActivity {
     private static final String PREFS_NAME = "WenaKeshHostPrefs";
     private static final String KEY_CUSTOM_SERVER_URL = "custom_server_url";
     private static final long LOAD_TIMEOUT_MS = 10000L;
-    private static final int BACKGROUND_BLUE = Color.parseColor("#060919");
+    private static final long STARTUP_FALLBACK_DISMISS_MS = 4500L;
+    private static final int BACKGROUND_BLUE = Color.parseColor("#062888");
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private Runnable timeoutRunnable;
+    private Runnable startupFallbackRunnable;
+    private View nativeLoadingOverlay;
+    private boolean startupOverlayDismissed = false;
     private volatile String lastFailureReason = "";
     private long lastRendererRecoveryAt = 0L;
 
@@ -48,6 +57,16 @@ public class MainActivity extends BridgeActivity {
     }
 
     private final class HostRecoveryBridge {
+        @JavascriptInterface
+        public void notifyAppReady() {
+            runOnUiThread(() -> dismissNativeLoadingOverlay(true));
+        }
+
+        @JavascriptInterface
+        public void notifyAppError() {
+            runOnUiThread(() -> dismissNativeLoadingOverlay(false));
+        }
+
         @JavascriptInterface
         public String getLastFailureReason() {
             return lastFailureReason != null ? lastFailureReason : "";
@@ -135,6 +154,12 @@ public class MainActivity extends BridgeActivity {
             getWindow().getDecorView().setBackgroundColor(BACKGROUND_BLUE);
         }
 
+        if (savedInstanceState == null) {
+            attachNativeLoadingOverlay();
+        } else {
+            startupOverlayDismissed = true;
+        }
+
         Bridge activeBridge = getBridge();
         if (activeBridge == null) {
             return;
@@ -202,9 +227,14 @@ public class MainActivity extends BridgeActivity {
                     return;
                 }
                 final String loadedUrl = view.getUrl();
-                if (TextUtils.isEmpty(loadedUrl)
-                        || isLocalFallbackUrl(loadedUrl)
-                        || !loadedUrl.startsWith("https://")) {
+                if (TextUtils.isEmpty(loadedUrl)) {
+                    return;
+                }
+                if (isLocalFallbackUrl(loadedUrl)) {
+                    dismissNativeLoadingOverlay(false);
+                    return;
+                }
+                if (!loadedUrl.startsWith("https://")) {
                     return;
                 }
                 view.evaluateJavascript(
@@ -213,6 +243,8 @@ public class MainActivity extends BridgeActivity {
                         if (!"true".equals(result) && !isFinishing() && !isDestroyed()) {
                             lastFailureReason = "server_unavailable";
                             loadOfflineFallback(view, "server_unavailable");
+                        } else if ("true".equals(result)) {
+                            scheduleStartupFallbackDismiss();
                         }
                     }
                 );
@@ -235,8 +267,92 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onDestroy() {
         cancelTimeoutWatchdog();
+        cancelStartupFallbackDismiss();
+        nativeLoadingOverlay = null;
         mainHandler.removeCallbacksAndMessages(null);
         super.onDestroy();
+    }
+
+    private void attachNativeLoadingOverlay() {
+        if (startupOverlayDismissed || nativeLoadingOverlay != null) {
+            return;
+        }
+        ViewGroup contentRoot = findViewById(android.R.id.content);
+        if (contentRoot == null) {
+            return;
+        }
+
+        FrameLayout overlay = new FrameLayout(this);
+        overlay.setLayoutParams(new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        ));
+        overlay.setBackgroundColor(BACKGROUND_BLUE);
+        overlay.setClickable(true);
+        overlay.setFocusable(true);
+
+        ImageView splashImage = new ImageView(this);
+        splashImage.setLayoutParams(new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        ));
+        splashImage.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        splashImage.setImageResource(R.drawable.splash);
+        overlay.addView(splashImage);
+
+        contentRoot.addView(overlay);
+        nativeLoadingOverlay = overlay;
+    }
+
+    private void scheduleStartupFallbackDismiss() {
+        cancelStartupFallbackDismiss();
+        if (startupOverlayDismissed || nativeLoadingOverlay == null) {
+            return;
+        }
+        startupFallbackRunnable = () -> dismissNativeLoadingOverlay(true);
+        mainHandler.postDelayed(startupFallbackRunnable, STARTUP_FALLBACK_DISMISS_MS);
+    }
+
+    private void cancelStartupFallbackDismiss() {
+        if (startupFallbackRunnable != null) {
+            mainHandler.removeCallbacks(startupFallbackRunnable);
+            startupFallbackRunnable = null;
+        }
+    }
+
+    private void dismissNativeLoadingOverlay(boolean animate) {
+        cancelStartupFallbackDismiss();
+        if (startupOverlayDismissed) {
+            return;
+        }
+        startupOverlayDismissed = true;
+        final View overlay = nativeLoadingOverlay;
+        if (overlay == null) {
+            return;
+        }
+        if (!animate || isFinishing() || isDestroyed()) {
+            removeOverlayView(overlay);
+            return;
+        }
+        overlay.animate()
+            .alpha(0f)
+            .setDuration(260L)
+            .withEndAction(() -> removeOverlayView(overlay))
+            .start();
+    }
+
+    private void removeOverlayView(View overlay) {
+        if (overlay == null) {
+            return;
+        }
+        overlay.setVisibility(View.GONE);
+        ViewParent parent = overlay.getParent();
+        if (parent instanceof ViewGroup) {
+            ((ViewGroup) parent).removeView(overlay);
+        }
+        if (nativeLoadingOverlay == overlay) {
+            nativeLoadingOverlay = null;
+        }
     }
 
     @SuppressWarnings("deprecation")
@@ -271,6 +387,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void loadOfflineFallback(WebView webView, String reason) {
+        dismissNativeLoadingOverlay(false);
         String offlineUrl = getOfflineUrl(reason);
         if (webView != null && !TextUtils.isEmpty(offlineUrl)) {
             webView.loadUrl(offlineUrl);

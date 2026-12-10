@@ -5,8 +5,19 @@
     window.wkStartupInitialized = true;
 
     const loaderEl = document.getElementById('wkSplashLoader');
+    const hostBridge = window.WenaKeshHost;
+    const hasNativeLoadingOverlay = Boolean(
+        hostBridge && typeof hostBridge.notifyAppReady === 'function',
+    );
     if (!loaderEl) {
         window.wkStartupReady = true;
+        if (hasNativeLoadingOverlay) {
+            try {
+                hostBridge.notifyAppReady();
+            } catch (_) {
+                // Ignore bridge error
+            }
+        }
         return;
     }
 
@@ -113,14 +124,25 @@
         setProgress(100, 'Ready to draw');
 
         const elapsed = Date.now() - START_AT;
-        const waitMore = Math.max(0, MIN_VISIBLE_MS - elapsed);
+        const waitMore = hasNativeLoadingOverlay ? 0 : Math.max(0, MIN_VISIBLE_MS - elapsed);
 
         finishTimer = setTimeout(() => {
             finishTimer = null;
-            loaderEl.classList.add('is-leaving');
             document.body.classList.remove('wk-startup-lock');
             window.dispatchEvent(new Event('wk:startupReady'));
 
+            if (hasNativeLoadingOverlay) {
+                loaderEl.classList.add('d-none');
+                loaderEl.setAttribute('aria-hidden', 'true');
+                try {
+                    hostBridge.notifyAppReady();
+                } catch (_) {
+                    // Ignore bridge error
+                }
+                return;
+            }
+
+            loaderEl.classList.add('is-leaving');
             setTimeout(() => {
                 loaderEl.classList.add('d-none');
                 loaderEl.setAttribute('aria-hidden', 'true');
@@ -132,6 +154,20 @@
         if (state === 'READY') return;
         state = mode;
         stopTimers();
+
+        if (hasNativeLoadingOverlay) {
+            loaderEl.classList.remove('d-none');
+            loaderEl.removeAttribute('aria-hidden');
+            try {
+                if (typeof hostBridge.notifyAppError === 'function') {
+                    hostBridge.notifyAppError();
+                } else {
+                    hostBridge.notifyAppReady();
+                }
+            } catch (_) {
+                // Ignore bridge error
+            }
+        }
 
         if (progressWrapEl) progressWrapEl.classList.add('d-none');
         if (errorBoxEl) errorBoxEl.classList.remove('d-none');

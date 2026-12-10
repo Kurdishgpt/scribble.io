@@ -14,7 +14,7 @@
     <!-- Critical instant-paint styles so Frame 1 shows the loading screen (never black/unstyled) -->
     <style>
         html, body {
-            background-color: #060919;
+            background-color: #062888;
             margin: 0;
             padding: 0;
             height: 100vh;
@@ -29,11 +29,12 @@
             align-items: center;
             justify-content: center;
             padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
-            background: radial-gradient(circle at 50% 28%, rgba(37, 99, 235, 0.28) 0%, rgba(124, 58, 237, 0.16) 42%, rgba(6, 9, 25, 0.98) 82%), linear-gradient(160deg, #060919 0%, #0b1230 52%, #130f34 100%);
-            color: #f8fafc;
-            font-family: 'Noto Sans Arabic', 'Vazirmatn', system-ui, -apple-system, sans-serif;
+            background:
+                radial-gradient(circle at 50% 48%, #0077ff 0%, #0946d4 42%, #05227a 100%);
+            color: #ffffff;
+            font-family: 'Fredoka', 'Noto Sans Arabic', 'Vazirmatn', system-ui, -apple-system, sans-serif;
             opacity: 1;
-            transition: opacity 0.36s cubic-bezier(0.16, 1, 0.3, 1), transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: opacity 0.32s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .wk-loader-overlay.d-none {
             display: none !important;
@@ -70,6 +71,14 @@
 
 <body class="wk-body">
     <%- include('partials/loader') %>
+    <script>
+        if (window.WenaKeshHost && typeof window.WenaKeshHost.notifyAppReady === 'function') {
+            var wkSplashEl = document.getElementById('wkSplashLoader');
+            if (wkSplashEl) {
+                wkSplashEl.classList.add('d-none');
+            }
+        }
+    </script>
 
     <!-- Persistent WenaKesh deep blue doodle backdrop -->
     <div class="wk-backdrop" aria-hidden="true">
