@@ -73,6 +73,9 @@ module.exports.init = (server) => {
         });
         safeOn(socket, 'newPrivateRoom', (player) => new Room(io, socket).createPrivateRoom(player));
         safeOn(socket, 'hostPublicRoom', (player) => new Room(io, socket).createPublicRoom(player));
+        safeOn(socket, 'subscribeRoomDiscovery', async (filters) => { await new Room(io, socket).subscribeRoomDiscovery(filters); });
+        safeOn(socket, 'unsubscribeRoomDiscovery', () => { new Room(io, socket).unsubscribeRoomDiscovery(); });
+        safeOn(socket, 'quickJoinRoom', async (player) => { await new Room(io, socket).quickJoinRoom(player); });
         safeOn(socket, 'findPublicGame', async (player) => { await new Room(io, socket).findPublicGame(player); });
         safeOn(socket, 'cancelPublicSearch', () => new Room(io, socket).cancelPublicSearch());
         safeOn(socket, 'joinRoom', async (data) => { await new Room(io, socket).joinRoom(data); });
@@ -80,6 +83,7 @@ module.exports.init = (server) => {
         safeOn(socket, 'joinRandomRoom', async () => { await new Room(io, socket).joinRandomRoom(); });
         safeOn(socket, 'leaveRoom', () => new Disconnect(io, socket).onDisconnect({ immediate: true }));
         safeOn(socket, 'settingsUpdate', (data) => new Room(io, socket).updateSettings(data));
+        safeOn(socket, 'updateProfile', (data) => new Room(io, socket).updateProfile(data));
         safeOn(socket, 'drawing', (data) => { touchRoom(socket); new Canvas(io, socket).broadcastDrawing(data); });
         safeOn(socket, 'drawingBatch', (batch) => { touchRoom(socket); new Canvas(io, socket).broadcastDrawingBatch(batch); });
         safeOn(socket, 'fillBackground', (data) => { touchRoom(socket); new Canvas(io, socket).fillBackground(data); });
@@ -92,6 +96,7 @@ module.exports.init = (server) => {
         safeOn(socket, 'getPlayers', async () => { await new Game(io, socket).getPlayers(); });
         safeOn(socket, 'message', (data) => { touchRoom(socket); new Game(io, socket).onMessage(data); });
         safeOn(socket, 'disconnect', () => {
+            socket.leave('roomDiscovery');
             new Disconnect(io, socket).onDisconnect({ immediate: false });
             broadcastOnlineCount(io);
         });

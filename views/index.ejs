@@ -4,17 +4,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="color-scheme" content="light">
-    <meta name="supported-color-schemes" content="light">
+    <meta name="color-scheme" content="light dark">
+    <meta name="supported-color-schemes" content="light dark">
     <title>WenaKesh — Draw • Guess • Have Fun!</title>
     <meta name="description" content="A Kurdish (Sorani) and English real-time multiplayer drawing and guessing game powered by Express and Socket.io.">
     <meta property="og:title" content="WenaKesh — Draw • Guess • Have Fun!">
     <meta property="og:description" content="A Kurdish (Sorani) and English real-time multiplayer drawing and guessing game powered by Express and Socket.io.">
+    <script>
+        (function () {
+            try {
+                var root = document.documentElement;
+                if (localStorage.getItem('wk_theme') === 'dark') root.classList.add('wk-dark');
+                if (localStorage.getItem('wk_animations') === '0') root.classList.add('wk-no-animations');
+                if (localStorage.getItem('wk_reduce_motion') === '1') root.classList.add('wk-reduce-motion');
+                if (localStorage.getItem('wk_show_names') === '0') root.classList.add('wk-hide-player-names');
+            } catch (_) {}
+        }());
+    </script>
 
-    <!-- Critical instant-paint styles so Frame 1 shows the loading screen (never black/unstyled) -->
+    <!-- Critical instant-paint styles so Frame 1 shows the splash screen seamlessly -->
     <style>
         html, body {
-            background-color: #062888;
+            background-color: #0434a4;
             margin: 0;
             padding: 0;
             height: 100vh;
@@ -29,19 +40,27 @@
             align-items: center;
             justify-content: center;
             padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
-            background:
-                radial-gradient(circle at 50% 48%, #0077ff 0%, #0946d4 42%, #05227a 100%);
+            background: radial-gradient(circle at 50% 50%, #005dfc 0%, #043db8 52%, #021e72 100%);
             color: #ffffff;
             font-family: 'Fredoka', 'Noto Sans Arabic', 'Vazirmatn', system-ui, -apple-system, sans-serif;
             opacity: 1;
-            transition: opacity 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: opacity 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow: hidden;
+        }
+        .wk-splash-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                url('images/splash-bg.webp') center center / cover no-repeat,
+                radial-gradient(circle at 50% 50%, #005dfc 0%, #043db8 52%, #021e72 100%);
         }
         .wk-loader-overlay.d-none {
             display: none !important;
         }
         .wk-loader-overlay.is-leaving {
             opacity: 0;
-            transform: scale(1.025);
             pointer-events: none;
         }
         .d-none {
@@ -65,6 +84,8 @@
     </noscript>
 
     <link rel="stylesheet" href="css/index.css">
+    <link rel="preload" href="images/splash-bg.webp" as="image" type="image/webp">
+    <link rel="preload" href="images/splash-logo.webp" as="image" type="image/webp">
     <link rel="preload" href="audio/click.mp3" as="audio">
     <link rel="preload" href="audio/category-select.mp3" as="audio">
 </head>

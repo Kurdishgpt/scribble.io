@@ -255,6 +255,15 @@ function renderScoreboard(players, scorePop = null) {
                 refs.img.src = player.avatar;
             }
             if (refs.img.alt !== player.name) refs.img.alt = player.name || '';
+            if (player.id === socket.id && refs.img.dataset.wkAvatarBind !== '1') {
+                refs.img.dataset.wkAvatarBind = '1';
+                refs.img.style.cursor = 'pointer';
+                refs.img.addEventListener('click', () => {
+                    if (typeof window.openAvatarModal === 'function') {
+                        window.openAvatarModal({ returnModalId: '' });
+                    }
+                });
+            }
         }
 
         if (refs.name) {
@@ -382,6 +391,7 @@ function appendMessage(
 
     if (isSelfCorrect) {
         correctSfx.play();
+        if (typeof window.wkVibrate === 'function') window.wkVibrate([15, 25, 22]);
     } else if (correctGuess) {
         sfxPlay('correctOther');
     }
@@ -463,6 +473,9 @@ function gtr(key, vars = {}, fallback = '') {
 }
 
 function isReducedMotion() {
+    if (window.wkPrefs && typeof window.wkPrefs.isReducedMotion === 'function') {
+        return window.wkPrefs.isReducedMotion();
+    }
     return typeof window.matchMedia === 'function'
         && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
@@ -1089,6 +1102,7 @@ socket.on('chooseWord', (payload) => {
 
     wordDiv.append(...btns);
     yourTurn.play();
+    if (typeof window.wkVibrate === 'function') window.wkVibrate([18, 35, 18]);
 });
 
 socket.on('wordSelected', ({ word, autoPicked, language: roomLang }) => {
@@ -1140,6 +1154,7 @@ socket.on('endGame', (data) => {
     const completed = data && data.reason !== 'notEnoughPlayers' && Array.isArray(data.standings) && data.standings.length > 0;
     if (completed) {
         sfxPlay('win');
+        if (typeof window.wkVibrate === 'function') window.wkVibrate([25, 45, 25, 45, 40]);
     } else {
         gameOver.play();
     }
@@ -1168,11 +1183,19 @@ socket.on('endGamePlayersUpdate', (update = {}) => {
     if (Array.isArray(update.connectedIds)) lastGameEndData.connectedIds = update.connectedIds;
     if (Array.isArray(update.inLobbyIds)) lastGameEndData.inLobbyIds = update.inLobbyIds;
     if (update.ownerId) lastGameEndData.ownerId = update.ownerId;
-    if (Array.isArray(update.standings) && lastGameEndData.standings.length === 0) {
-        lastGameEndData.standings = update.standings;
-        lastGameEndData.topThree = Array.isArray(update.topThree) ? update.topThree : update.standings.slice(0, 3);
-        renderGameEndScreen(lastGameEndData, { animate: false });
-        return;
+    if (Array.isArray(update.standings) && update.standings.length > 0) {
+        const nextStandings = update.standings;
+        const nextTopThree = Array.isArray(update.topThree) ? update.topThree : nextStandings.slice(0, 3);
+        const profileChanged = nextStandings.some((p, i) => {
+            const prev = lastGameEndData.standings[i];
+            return !prev || prev.id !== p.id || prev.avatar !== p.avatar || prev.name !== p.name;
+        });
+        lastGameEndData.standings = nextStandings;
+        lastGameEndData.topThree = nextTopThree;
+        if (profileChanged) {
+            renderGameEndScreen(lastGameEndData, { animate: false });
+            return;
+        }
     }
 
     renderResultsLeaderboardAndStatus(lastGameEndData, { animate: false });

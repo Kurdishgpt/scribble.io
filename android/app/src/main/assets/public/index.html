@@ -12,110 +12,94 @@
             width: 100%;
             height: 100%;
             overflow: hidden;
-            background: radial-gradient(circle at 50% 28%, rgba(37, 99, 235, 0.28) 0%, rgba(124, 58, 237, 0.16) 42%, rgba(6, 9, 25, 0.98) 82%), linear-gradient(160deg, #060919 0%, #0b1230 52%, #130f34 100%);
-            color: #f8fafc;
+            background: radial-gradient(circle at 50% 50%, #005dfc 0%, #043db8 52%, #021e72 100%);
+            color: #ffffff;
             font-family: system-ui, -apple-system, sans-serif;
             display: flex;
             align-items: center;
             justify-content: center;
             text-align: center;
         }
+        .splash-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                url('images/splash-bg.webp') center center / cover no-repeat,
+                radial-gradient(circle at 50% 50%, #005dfc 0%, #043db8 52%, #021e72 100%);
+        }
         .core {
+            position: relative;
+            z-index: 1;
             width: 100%;
-            max-width: 380px;
-            padding: 24px 20px;
+            max-width: 520px;
+            padding: 20px 24px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 18px;
+            justify-content: center;
+            animation: splashFadeIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
-        .wordmark {
-            font-size: 2.8rem;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            filter: drop-shadow(0 6px 18px rgba(56, 189, 248, 0.34)) drop-shadow(0 0 24px rgba(168, 85, 247, 0.28));
+        .logo-img {
+            display: block;
+            width: min(86vw, 440px);
+            max-height: 34vh;
+            height: auto;
+            object-fit: contain;
+            pointer-events: none;
+            user-select: none;
+            filter: drop-shadow(0 8px 18px rgba(0, 18, 72, 0.28));
         }
-        .w1 { color: #ff4757; } .w2 { color: #ffa502; } .w3 { color: #ffdd59; } .w4 { color: #2ed573; }
-        .w5 { color: #1e90ff; } .w6 { color: #a855f7; } .w7 { color: #ff6b81; } .w8 { color: #38bdf8; }
-        .sketch { width: 240px; height: auto; }
-        .sketch-stroke {
-            stroke-dasharray: 340;
-            stroke-dashoffset: 340;
-            animation: draw 2.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-        }
-        .status-row {
-            display: flex;
+        .dots {
+            display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 10px;
-            font-size: 0.96rem;
-            font-weight: 600;
-            color: #e2e8f0;
+            margin-top: 22px;
+            height: 14px;
         }
-        .spinner {
-            width: 18px;
-            height: 18px;
-            border: 2.5px solid rgba(148, 163, 184, 0.25);
-            border-top-color: #38bdf8;
-            border-right-color: #a855f7;
+        .dots span {
+            width: 8px;
+            height: 8px;
             border-radius: 50%;
-            animation: spin 0.85s linear infinite;
+            background: #ffffff;
+            opacity: 0.38;
+            transform: scale(0.75);
+            animation: dotPulse 1.04s ease-in-out infinite;
+            box-shadow: 0 2px 8px rgba(0, 18, 72, 0.24);
         }
-        .bar-shell {
-            width: 100%;
-            max-width: 300px;
-            height: 9px;
-            border-radius: 999px;
-            background: rgba(15, 23, 42, 0.9);
-            border: 1px solid rgba(148, 163, 184, 0.22);
-            overflow: hidden;
+        .dots span:nth-child(2) { animation-delay: 0.16s; }
+        .dots span:nth-child(3) { animation-delay: 0.32s; }
+        @keyframes splashFadeIn {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
         }
-        .bar-fill {
-            width: 100%;
-            height: 100%;
-            border-radius: 999px;
-            background: linear-gradient(90deg, #38bdf8 0%, #6366f1 50%, #a855f7 100%);
-            transform-origin: left center;
-            animation: pulseBar 1.8s ease-in-out infinite alternate;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        @keyframes draw {
-            0% { stroke-dashoffset: 340; opacity: 0.4; }
-            55% { stroke-dashoffset: 0; opacity: 1; }
-            100% { stroke-dashoffset: -340; opacity: 0.2; }
-        }
-        @keyframes pulseBar {
-            from { transform: scaleX(0.28); }
-            to { transform: scaleX(0.86); }
+        @keyframes dotPulse {
+            0%, 100% { opacity: 0.35; transform: scale(0.72); }
+            50% { opacity: 1; transform: scale(1.1); }
         }
         @media (prefers-reduced-motion: reduce) {
-            .spinner, .sketch-stroke, .bar-fill { animation: none !important; }
-            .sketch-stroke { stroke-dashoffset: 0; }
-            .bar-fill { transform: scaleX(0.65); }
+            .core, .dots span { animation: none !important; }
+            .dots span { opacity: 0.85; transform: none; }
         }
     </style>
 </head>
 <body>
-    <main class="core">
-        <div class="wordmark" dir="ltr" aria-label="WenaKesh">
-            <span class="w1">W</span><span class="w2">e</span><span class="w3">n</span><span class="w4">a</span><span class="w5">K</span><span class="w6">e</span><span class="w7">s</span><span class="w8">h</span>
-        </div>
-        <svg class="sketch" viewBox="0 0 320 44" fill="none" aria-hidden="true">
-            <defs>
-                <linearGradient id="g" x1="10" y1="22" x2="310" y2="22" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#38BDF8"/>
-                    <stop offset="50%" stop-color="#A855F7"/>
-                    <stop offset="100%" stop-color="#FFDC1C"/>
-                </linearGradient>
-            </defs>
-            <path class="sketch-stroke" d="M18 28 C58 10, 92 38, 132 19 C165 4, 198 36, 238 17 C262 6, 284 18, 302 22" stroke="url(#g)" stroke-width="4.5" stroke-linecap="round"/>
-        </svg>
-        <div class="status-row">
-            <span class="spinner" aria-hidden="true"></span>
-            <span dir="rtl" lang="ckb">خەریکی ئامادەکردنی یارییەکەین...</span>
-        </div>
-        <div class="bar-shell" aria-hidden="true">
-            <div class="bar-fill"></div>
+    <div class="splash-bg" aria-hidden="true"></div>
+    <main class="core" role="status" aria-live="polite" aria-label="Loading WenaKesh">
+        <img
+            src="images/splash-logo.webp"
+            alt="WenaKesh"
+            class="logo-img"
+            width="1200"
+            height="315"
+            decoding="async"
+        >
+        <div class="dots" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
         </div>
     </main>
     <script>
@@ -123,7 +107,7 @@
             try {
                 var cap = window.Capacitor;
                 if (cap && cap.Plugins && cap.Plugins.SplashScreen && typeof cap.Plugins.SplashScreen.hide === 'function') {
-                    cap.Plugins.SplashScreen.hide({ fadeOutDuration: 220 }).catch(function () {});
+                    cap.Plugins.SplashScreen.hide({ fadeOutDuration: 0 }).catch(function () {});
                 }
             } catch (_) {
                 // Ignore if bridge not present

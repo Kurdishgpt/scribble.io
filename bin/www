@@ -10,7 +10,7 @@ const server = app.listen(process.env.PORT || 3000, '0.0.0.0', () => {
     console.log(`Server listening on port ${server.address().port}`);
 });
 
-sockets.init(server);
+app.set('io', sockets.init(server));
 
 process.on('unhandledRejection', (reason) => {
     console.error('[UnhandledRejection]', reason);

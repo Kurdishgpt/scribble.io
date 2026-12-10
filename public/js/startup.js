@@ -22,6 +22,7 @@
     }
 
     const progressWrapEl = document.getElementById('wkLoaderProgressWrap');
+    const dotsEl = document.getElementById('wkLoaderDots');
     const barFillEl = document.getElementById('wkLoaderBarFill');
     const percentEl = document.getElementById('wkLoaderPercent');
     const stageEl = document.getElementById('wkLoaderStage');
@@ -170,6 +171,7 @@
         }
 
         if (progressWrapEl) progressWrapEl.classList.add('d-none');
+        if (dotsEl) dotsEl.classList.add('d-none');
         if (errorBoxEl) errorBoxEl.classList.remove('d-none');
         if (errorTitleKuEl) errorTitleKuEl.textContent = kuTitle;
         if (errorTitleEnEl) errorTitleEnEl.textContent = enTitle;
@@ -291,6 +293,7 @@
         state = 'INITIALIZING';
         currentProgress = 25;
         if (errorBoxEl) errorBoxEl.classList.add('d-none');
+        if (dotsEl) dotsEl.classList.remove('d-none');
         if (progressWrapEl) progressWrapEl.classList.remove('d-none');
         if (retryBtnEl) retryBtnEl.disabled = true;
 

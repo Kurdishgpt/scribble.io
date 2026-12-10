@@ -15,7 +15,7 @@
   },
   "android": {
     "allowMixedContent": false,
-    "backgroundColor": "#062888",
+    "backgroundColor": "#0434A4",
     "captureInput": true,
     "webContentsDebuggingEnabled": false
   },
@@ -23,8 +23,8 @@
     "SplashScreen": {
       "launchShowDuration": 0,
       "launchAutoHide": true,
-      "launchFadeOutDuration": 120,
-      "backgroundColor": "#062888",
+      "launchFadeOutDuration": 0,
+      "backgroundColor": "#0434A4",
       "androidSplashResourceName": "splash",
       "androidScaleType": "CENTER_CROP",
       "showSpinner": false,

@@ -2,6 +2,7 @@
 const { formatScoreboard, recalculateDrawerScore, clearRoomTimers, clearReconnectTimers } = require('./helpers');
 const Room = require('./Rooms');
 const Game = require('./Game');
+const { getSharedRoomsService } = require('../db/roomsService');
 
 const RECONNECT_GRACE_MS = 10000;
 
@@ -34,6 +35,8 @@ class Disconnect {
         }
 
         const hasGraceHolders = game.disconnectedSessions instanceof Map && game.disconnectedSessions.size > 0;
+        const departingKey = (departing && departing.sessionId) || playerId;
+
         if (game.players.size === 0 && !hasGraceHolders) {
             const wasPublic = Boolean(game.isPublic);
             clearRoomTimers(game);
@@ -44,13 +47,29 @@ class Disconnect {
                 resolve({ reason: 'roomEmpty' });
             }
             delete games[roomID];
+            getSharedRoomsService().leaveRoomAtomic(roomID, {
+                memberKey: departingKey,
+                deleteWhenEmpty: true,
+            }).catch((err) => {
+                console.error('[D1 LeaveEmpty]', err);
+            });
             if (wasPublic) {
                 Room.notifyQueueCounts(io);
+                Room.broadcastPublicRooms(io).catch(() => {});
             }
             return;
         }
 
+        getSharedRoomsService().leaveRoomAtomic(roomID, {
+            memberKey: departingKey,
+        }).catch((err) => {
+            console.error('[D1 Leave]', err);
+        });
+
         if (game.players.size === 0) {
+            if (game.isPublic) {
+                Room.broadcastPublicRooms(io).catch(() => {});
+            }
             return;
         }
 
@@ -61,6 +80,8 @@ class Disconnect {
             const [nextOwnerId] = game.turnOrder;
             if (nextOwnerId) {
                 game.ownerId = nextOwnerId;
+                const nextOwner = game.players.get(nextOwnerId);
+                game.ownerSessionId = (nextOwner && nextOwner.sessionId) || nextOwnerId;
                 io.to(nextOwnerId).emit('ownerChanged', { isOwner: true });
             }
         }
@@ -71,6 +92,7 @@ class Disconnect {
             Room.evaluateAutoStart(io, game);
             if (game.isPublic) {
                 Room.pullQueuedPlayers(io, game);
+                Room.broadcastPublicRooms(io).catch(() => {});
             }
             return;
         }
@@ -82,12 +104,16 @@ class Disconnect {
                 && Array.from(game.players.keys()).every((pid) => game.inLobbyPlayers.has(pid));
             if (allRemainingInLobby) {
                 game.phase = 'lobby';
+                getSharedRoomsService().updateRoomStatus(roomID, 'WAITING').catch((err) => {
+                    console.error('[D1 Disconnect LobbyStatus]', err);
+                });
             }
             io.to(roomID).emit('updatePlayerList', Room.buildLobbyPlayerList(game));
             io.to(roomID).emit('endGamePlayersUpdate', Room.buildEndGamePlayersPayload(game, roomID));
             if (allRemainingInLobby && game.isPublic) {
                 Room.pullQueuedPlayers(io, game);
                 Room.notifyQueueCounts(io);
+                Room.broadcastPublicRooms(io).catch(() => {});
             }
             return;
         }
@@ -190,6 +216,9 @@ class Disconnect {
                 player: departing,
                 expiresAt: Date.now() + RECONNECT_GRACE_MS,
                 timer,
+            });
+            getSharedRoomsService().markMemberDisconnected(roomID, sid, RECONNECT_GRACE_MS).catch((err) => {
+                console.error('[D1 Disconnect Grace]', err);
             });
             return;
         }

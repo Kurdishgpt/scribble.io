@@ -1,32 +1,24 @@
-<!-- WenaKesh First-Open Startup Screen -->
+<!-- WenaKesh Startup Splash Screen -->
 <div id="wkSplashLoader" class="wk-loader-overlay" role="status" aria-live="polite" aria-label="Loading WenaKesh">
-    <div class="wk-backdrop" aria-hidden="true">
-        <div class="wk-doodle-layer"></div>
-        <div class="wk-vignette"></div>
-    </div>
+    <div class="wk-splash-bg" aria-hidden="true"></div>
 
     <div class="wk-loader-core">
-        <div class="wk-loader-brand" dir="ltr" aria-label="WenaKesh">
-            <div class="wk-logo-row">
-                <div class="wk-wordmark wk-splash-wordmark">
-                    <span class="wk-ch wk-sp-w">W</span><span class="wk-ch wk-sp-e1">e</span><span class="wk-ch wk-sp-n">n</span><span class="wk-ch wk-sp-a">a</span><span class="wk-ch wk-sp-k">K</span><span class="wk-ch wk-sp-e2">e</span><span class="wk-ch wk-sp-s">s</span><span class="wk-ch wk-sp-h">h</span>
-                </div>
-                <svg class="wk-logo-pencil wk-splash-pencil" viewBox="0 0 96 116" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <g transform="rotate(28 50 56)">
-                        <rect x="34" y="24" width="30" height="58" rx="3" fill="#FFC815" stroke="#081229" stroke-width="6.5"/>
-                        <line x1="44" y1="26" x2="44" y2="80" stroke="#FFE873" stroke-width="3.5"/>
-                        <line x1="54" y1="26" x2="54" y2="80" stroke="#E09400" stroke-width="3.5"/>
-                        <path d="M34 15C34 9 39 5 45 5H53C59 5 64 9 64 15V22H34V15Z" fill="#FB6F84" stroke="#081229" stroke-width="6.5"/>
-                        <rect x="34" y="19" width="30" height="10" fill="#CBD5E1" stroke="#081229" stroke-width="5.5"/>
-                        <path d="M34 82L49 110L64 82H34Z" fill="#FAD2A7" stroke="#081229" stroke-width="6.5" stroke-linejoin="round"/>
-                        <path d="M43 99L49 110L55 99H43Z" fill="#081229"/>
-                    </g>
-                </svg>
-            </div>
-            <svg class="wk-swoosh wk-splash-swoosh" viewBox="0 0 420 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <path d="M18 18C125 6 242 6 318 17C300 18 286 21 278 23C302 22 318 19 326 17" stroke="#FFDC1C" stroke-width="6" stroke-linecap="round"/>
-                <path d="M342 18C368 22 390 12 408 6" stroke="#FFDC1C" stroke-width="6.5" stroke-linecap="round"/>
-            </svg>
+        <div class="wk-loader-brand" dir="ltr">
+            <img
+                src="images/splash-logo.webp"
+                alt="WenaKesh"
+                class="wk-splash-logo-img"
+                width="1200"
+                height="315"
+                decoding="async"
+                fetchpriority="high"
+            >
+        </div>
+
+        <div id="wkLoaderDots" class="wk-splash-dots" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
         </div>
 
         <!-- Error / Offline Recovery Panel (hidden unless startup fails or offline) -->

@@ -289,22 +289,18 @@
                 </div>
                 <div class="wk-modal-body">
                     <div class="wk-invite-profile">
-                        <div class="wk-avatar-frame">
-                            <img id="inviteAvatar" src="https://api.dicebear.com/9.x/bottts/svg?seed=default" alt="Avatar" referrerPolicy="no-referrer">
-                        </div>
+                        <button type="button" class="wk-avatar-frame wk-avatar-trigger" id="inviteAvatarBtn" title="Choose Animal Avatar" aria-label="Choose Animal Avatar">
+                            <img id="inviteAvatar" src="images/avatars/bear.svg" alt="Avatar">
+                            <span class="wk-avatar-edit-dot" aria-hidden="true">✎</span>
+                        </button>
                         <div class="wk-invite-fields">
                             <label class="wk-field-label" for="invitePlayerName" data-i18n="label_name">Your Name</label>
                             <input type="text" class="wk-input" id="invitePlayerName" maxlength="24" placeholder="Enter your name..." data-i18n-placeholder="placeholder_name" required>
-                            <div class="wk-invite-style-row">
-                                <select class="wk-select" id="inviteStyle" aria-label="Avatar style">
-                                    <option value="Bottts" selected>Bottts</option>
-                                    <option value="Fun-emoji">Fun Emoji</option>
-                                    <option value="Adventurer">Adventurer</option>
-                                    <option value="Pixel-art">Pixel Art</option>
-                                    <option value="Thumbs">Thumbs</option>
-                                </select>
-                                <input type="color" class="wk-color-input" id="inviteBgColor" value="#FFFFFF" aria-label="Avatar background color">
-                            </div>
+                            <button type="button" class="wk-mini-btn wk-mini-purple wk-choose-avatar-inline" id="inviteChooseAvatarBtn">
+                                <span id="inviteAnimalLabel">Bear</span>
+                                <span aria-hidden="true">·</span>
+                                <span data-i18n="btn_change_avatar">Change Avatar</span>
+                            </button>
                         </div>
                     </div>
                     <button type="button" class="wk-btn wk-btn-play w-100 mt-3" id="playGame">

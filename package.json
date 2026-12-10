@@ -6,8 +6,9 @@
   "scripts": {
     "dev": "node ./bin/www",
     "start": "node ./bin/www",
-    "build": "node --check app.js && node --check sockets.js && node --check scoring.js && node --check bin/www",
-    "lint": "for f in app.js sockets.js scoring.js bin/www controllers/*.js public/js/*.js; do node --check \"$f\" || exit 1; done",
+    "build": "node --check app.js && node --check sockets.js && node --check scoring.js && node --check bin/www && node --check db/d1Client.js && node --check db/roomsService.js && node --check routes/roomsApi.js",
+    "lint": "for f in app.js sockets.js scoring.js bin/www controllers/*.js db/*.js routes/*.js cloudflare/*.mjs tests/*.js public/js/*.js; do node --check \"$f\" || exit 1; done",
+    "test": "node --test tests/*.test.js",
     "cap:sync": "npx cap sync android",
     "android:open": "npx cap open android"
   },

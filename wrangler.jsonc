@@ -1,0 +1,45 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "wenakesh-multiplayer",
+  "main": "cloudflare/worker.mjs",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "wenakesh-rooms",
+      "database_id": "REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "GAME_ROOM",
+        "class_name": "GameRoomDO"
+      },
+      {
+        "name": "DISCOVERY_HUB",
+        "class_name": "DiscoveryHubDO"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["GameRoomDO"]
+    },
+    {
+      "tag": "v2",
+      "new_sqlite_classes": ["DiscoveryHubDO"]
+    }
+  ],
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  },
+  "vars": {
+    "ROOM_IDLE_TTL_MS": "1800000",
+    "ROOM_FINISHED_TTL_MS": "600000",
+    "RECONNECT_GRACE_MS": "10000"
+  }
+}

@@ -819,6 +819,26 @@
         startTrackForScreen(currentScreen, { fadeInMs: RESUME_FADE_MS });
     }
 
+    function resetDefaults() {
+        soundEnabled = true;
+        musicEnabled = true;
+        soundVolume = 80;
+        musicVolume = 45;
+        muteAll = false;
+        writeStorage(STORAGE_KEYS.sound, '1');
+        writeStorage(STORAGE_KEYS.music, '1');
+        writeStorage(STORAGE_KEYS.soundVol, '80');
+        writeStorage(STORAGE_KEYS.musicVol, '45');
+        writeStorage(STORAGE_KEYS.muteAll, '0');
+        if (shouldPlayMusic()) {
+            startTrackForScreen(currentScreen, { fadeInMs: 420 });
+        } else {
+            stopAllMusic(220);
+        }
+        syncAudioUI();
+        playSfx('click', { force: true });
+    }
+
     /* ── Public API ────────────────────────────────────────────────────── */
     window.wkAudio = {
         isSoundOn: () => soundEnabled && !muteAll && soundVolume > 0,
@@ -843,6 +863,7 @@
         preloadGameplaySfx,
         unlock: markUserGesture,
         syncUI: syncAudioUI,
+        resetDefaults,
         cleanup,
     };
 

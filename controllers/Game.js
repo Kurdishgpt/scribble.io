@@ -19,6 +19,7 @@ const {
     clearRoomTimers,
     getGraphemeCount,
 } = require('./helpers');
+const { getSharedRoomsService } = require('../db/roomsService');
 
 class Game {
     constructor(io, socket) {
@@ -113,6 +114,9 @@ class Game {
         if (game.players.size < 2) return false;
 
         game.startingLock = true;
+        getSharedRoomsService().updateRoomStatus(roomID, 'STARTING').catch((err) => {
+            console.error('[D1 Game STARTING]', err);
+        });
         const isRematch = Boolean(game.hasCompletedGame);
         clearRoomTimers(game);
         io.to(roomID).emit('autoStartCountdown', {
@@ -128,11 +132,15 @@ class Game {
         game.gameSessionId += 1;
         const sessionId = game.gameSessionId;
         this._resetPlayersForNewGame(game);
+        getSharedRoomsService().updateRoomStatus(roomID, 'PLAYING').catch((err) => {
+            console.error('[D1 Game PLAYING]', err);
+        });
 
-        // Update waiting public searchers immediately since this room is no longer in lobby
+        // Update waiting public searchers and live room discovery browsers immediately
         if (game.isPublic) {
             const Room = require('./Rooms');
             Room.notifyQueueCounts(io);
+            Room.broadcastPublicRooms(io).catch(() => {});
         }
 
         const scoreboard = formatScoreboard(game);
@@ -620,9 +628,21 @@ class Game {
         game.gameSessionId += 1;
         game.phase = 'ended';
         game.started = false;
+        if (game.phaseResolver) {
+            const resolve = game.phaseResolver;
+            game.phaseResolver = null;
+            resolve({ reason });
+        }
         game.hasCompletedGame = true;
         game.inLobbyPlayers = new Set();
         game.lastActivityAt = Date.now();
+        getSharedRoomsService().updateRoomStatus(roomID, 'FINISHED').catch((err) => {
+            console.error('[D1 Game FINISHED]', err);
+        });
+        if (game.isPublic) {
+            const Room = require('./Rooms');
+            Room.broadcastPublicRooms(io).catch(() => {});
+        }
         game.drawer = null;
         game.pendingChoices = null;
         game.currentWord = '';

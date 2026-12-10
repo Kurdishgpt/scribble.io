@@ -1,22 +1,32 @@
 package com.wenakesh.game;
 
+import android.animation.Animator;
+import android.animation.ObjectAnimator;
+import android.animation.PropertyValuesHolder;
+import android.animation.ValueAnimator;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
+import android.util.DisplayMetrics;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
+import android.view.animation.DecelerateInterpolator;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
+import androidx.core.splashscreen.SplashScreen;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.CapConfig;
@@ -24,7 +34,9 @@ import com.getcapacitor.WebViewListener;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 import org.json.JSONObject;
 
@@ -34,9 +46,10 @@ public class MainActivity extends BridgeActivity {
     private static final String KEY_CUSTOM_SERVER_URL = "custom_server_url";
     private static final long LOAD_TIMEOUT_MS = 10000L;
     private static final long STARTUP_FALLBACK_DISMISS_MS = 4500L;
-    private static final int BACKGROUND_BLUE = Color.parseColor("#062888");
+    private static final int BACKGROUND_BLUE = Color.parseColor("#0434A4");
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final List<Animator> loadingAnimators = new ArrayList<>();
     private Runnable timeoutRunnable;
     private Runnable startupFallbackRunnable;
     private View nativeLoadingOverlay;
@@ -147,6 +160,10 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        SplashScreen androidSplash = SplashScreen.installSplashScreen(this);
+        androidSplash.setKeepOnScreenCondition(() -> false);
+        androidSplash.setOnExitAnimationListener(splashScreenView -> splashScreenView.remove());
+
         applyCustomServerConfigIfSaved();
         super.onCreate(savedInstanceState);
 
@@ -268,6 +285,7 @@ public class MainActivity extends BridgeActivity {
     public void onDestroy() {
         cancelTimeoutWatchdog();
         cancelStartupFallbackDismiss();
+        cancelLoadingAnimators();
         nativeLoadingOverlay = null;
         mainHandler.removeCallbacksAndMessages(null);
         super.onDestroy();
@@ -282,6 +300,9 @@ public class MainActivity extends BridgeActivity {
             return;
         }
 
+        DisplayMetrics dm = getResources().getDisplayMetrics();
+        float density = dm.density > 0f ? dm.density : 1f;
+
         FrameLayout overlay = new FrameLayout(this);
         overlay.setLayoutParams(new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -291,17 +312,116 @@ public class MainActivity extends BridgeActivity {
         overlay.setClickable(true);
         overlay.setFocusable(true);
 
-        ImageView splashImage = new ImageView(this);
-        splashImage.setLayoutParams(new FrameLayout.LayoutParams(
+        ImageView bgImage = new ImageView(this);
+        bgImage.setLayoutParams(new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.MATCH_PARENT
         ));
-        splashImage.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        splashImage.setImageResource(R.drawable.splash);
-        overlay.addView(splashImage);
+        bgImage.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        bgImage.setImageResource(R.drawable.splash_bg);
+        overlay.addView(bgImage);
 
+        LinearLayout centerColumn = new LinearLayout(this);
+        centerColumn.setOrientation(LinearLayout.VERTICAL);
+        centerColumn.setGravity(Gravity.CENTER_HORIZONTAL);
+        FrameLayout.LayoutParams centerLp = new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            Gravity.CENTER
+        );
+        int sidePadPx = Math.round(24f * density);
+        centerColumn.setPadding(sidePadPx, 0, sidePadPx, 0);
+        centerColumn.setLayoutParams(centerLp);
+
+        int maxLogoWidthPx = Math.round(440f * density);
+        int widthByScreen = Math.round(dm.widthPixels * 0.86f);
+        int widthByHeight = Math.round(dm.heightPixels * 0.44f * (1200f / 315f));
+        int targetLogoWidth = Math.max(
+            Math.round(200f * density),
+            Math.min(maxLogoWidthPx, Math.min(widthByScreen, widthByHeight))
+        );
+
+        ImageView logoImage = new ImageView(this);
+        LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams(
+            targetLogoWidth,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        logoLp.gravity = Gravity.CENTER_HORIZONTAL;
+        logoImage.setLayoutParams(logoLp);
+        logoImage.setAdjustViewBounds(true);
+        logoImage.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        logoImage.setImageResource(R.drawable.splash_logo);
+        logoImage.setContentDescription(getString(R.string.app_name));
+        centerColumn.addView(logoImage);
+
+        LinearLayout dotsRow = new LinearLayout(this);
+        dotsRow.setOrientation(LinearLayout.HORIZONTAL);
+        dotsRow.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams dotsRowLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        dotsRowLp.topMargin = Math.round(22f * density);
+        dotsRowLp.gravity = Gravity.CENTER_HORIZONTAL;
+        dotsRow.setLayoutParams(dotsRowLp);
+
+        int dotSizePx = Math.round(8f * density);
+        int dotGapPx = Math.round(5f * density);
+        cancelLoadingAnimators();
+        for (int i = 0; i < 3; i++) {
+            View dot = new View(this);
+            LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dotSizePx, dotSizePx);
+            dotLp.setMargins(dotGapPx, 0, dotGapPx, 0);
+            dot.setLayoutParams(dotLp);
+
+            GradientDrawable circle = new GradientDrawable();
+            circle.setShape(GradientDrawable.OVAL);
+            circle.setColor(Color.WHITE);
+            dot.setBackground(circle);
+            dot.setAlpha(0.38f);
+            dot.setScaleX(0.75f);
+            dot.setScaleY(0.75f);
+            dotsRow.addView(dot);
+
+            ObjectAnimator pulse = ObjectAnimator.ofPropertyValuesHolder(
+                dot,
+                PropertyValuesHolder.ofFloat(View.ALPHA, 0.35f, 1.0f),
+                PropertyValuesHolder.ofFloat(View.SCALE_X, 0.72f, 1.08f),
+                PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.72f, 1.08f)
+            );
+            pulse.setDuration(520L);
+            pulse.setStartDelay(i * 150L);
+            pulse.setRepeatCount(ValueAnimator.INFINITE);
+            pulse.setRepeatMode(ValueAnimator.REVERSE);
+            pulse.setInterpolator(new DecelerateInterpolator());
+            pulse.start();
+            loadingAnimators.add(pulse);
+        }
+        centerColumn.addView(dotsRow);
+
+        centerColumn.setAlpha(0f);
+        centerColumn.setScaleX(0.96f);
+        centerColumn.setScaleY(0.96f);
+        centerColumn.animate()
+            .alpha(1f)
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(260L)
+            .setInterpolator(new DecelerateInterpolator())
+            .start();
+
+        overlay.addView(centerColumn);
         contentRoot.addView(overlay);
         nativeLoadingOverlay = overlay;
+    }
+
+    private void cancelLoadingAnimators() {
+        for (Animator anim : loadingAnimators) {
+            if (anim != null) {
+                anim.cancel();
+            }
+        }
+        loadingAnimators.clear();
     }
 
     private void scheduleStartupFallbackDismiss() {
@@ -342,6 +462,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void removeOverlayView(View overlay) {
+        cancelLoadingAnimators();
         if (overlay == null) {
             return;
         }

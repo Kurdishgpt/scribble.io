@@ -6,3 +6,6 @@ android/keystore.properties
 android/admob.properties
 android/*.jks
 android/*.keystore
+data/*.sqlite*
+.wrangler/
+.dev.vars

@@ -11,7 +11,9 @@
             padding: 0;
             width: 100%;
             height: 100%;
-            background: radial-gradient(circle at 50% 28%, rgba(37, 99, 235, 0.28) 0%, rgba(124, 58, 237, 0.16) 42%, rgba(6, 9, 25, 0.98) 82%), linear-gradient(160deg, #060919 0%, #0b1230 52%, #130f34 100%);
+            background:
+                url('images/splash-bg.webp') center center / cover no-repeat,
+                radial-gradient(circle at 50% 50%, #005dfc 0%, #043db8 52%, #021e72 100%);
             color: #f8fafc;
             font-family: system-ui, -apple-system, sans-serif;
             display: flex;
@@ -28,14 +30,13 @@
             align-items: center;
             gap: 16px;
         }
-        .wordmark {
-            font-size: 2.3rem;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            filter: drop-shadow(0 6px 16px rgba(56, 189, 248, 0.3));
+        .logo-img {
+            display: block;
+            width: min(76vw, 290px);
+            height: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 6px 14px rgba(0, 18, 72, 0.3));
         }
-        .w1 { color: #ff4757; } .w2 { color: #ffa502; } .w3 { color: #ffdd59; } .w4 { color: #2ed573; }
-        .w5 { color: #1e90ff; } .w6 { color: #a855f7; } .w7 { color: #ff6b81; } .w8 { color: #38bdf8; }
         .card {
             width: 100%;
             background: rgba(15, 23, 42, 0.9);
@@ -149,9 +150,7 @@
 </head>
 <body>
     <div class="wrap">
-        <div class="wordmark" dir="ltr" aria-label="WenaKesh">
-            <span class="w1">W</span><span class="w2">e</span><span class="w3">n</span><span class="w4">a</span><span class="w5">K</span><span class="w6">e</span><span class="w7">s</span><span class="w8">h</span>
-        </div>
+        <img src="images/splash-logo.webp" alt="WenaKesh" class="logo-img" width="1200" height="315">
 
         <main class="card">
             <div class="icon-box" aria-hidden="true">

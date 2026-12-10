@@ -12,6 +12,14 @@ const {
 } = require('../scoring');
 const { formatScoreboard, recalculateDrawerScore, clearRoomTimers, clearReconnectTimers } = require('./helpers');
 const { sanitizeCategories, areCategoryListsEqual } = require('./wordCategories');
+const { getSharedRoomsService } = require('../db/roomsService');
+
+function syncRoomToD1(game, options = {}) {
+    return getSharedRoomsService().upsertLiveRoom(game, options).catch((err) => {
+        console.error('[D1 syncRoomToD1]', err);
+        return null;
+    });
+}
 
 const VALID_DIFFICULTIES = ['all', 'easy', 'medium', 'hard'];
 const VALID_MATCH_LANGUAGES = ['any', 'kurdish', 'english'];
@@ -51,6 +59,12 @@ function sanitizeSessionId(raw) {
     return trimmed;
 }
 
+function sanitizeRoomName(raw, fallback = '') {
+    if (typeof raw !== 'string') return fallback;
+    const cleaned = raw.trim().replace(/\s+/g, ' ').slice(0, 48);
+    return cleaned || fallback;
+}
+
 function generateUniqueRoomCode() {
     for (let attempt = 0; attempt < 30; attempt++) {
         const bytes = crypto.randomBytes(ROOM_CODE_LENGTH);
@@ -61,6 +75,14 @@ function generateUniqueRoomCode() {
         if (!games[code]) return code;
     }
     return crypto.randomBytes(4).toString('hex').toUpperCase();
+}
+
+async function generateUniqueRoomCodeAsync() {
+    try {
+        return await getSharedRoomsService().generateUniqueRoomCode(games);
+    } catch {
+        return generateUniqueRoomCode();
+    }
 }
 
 function resolveRoomByCode(rawCode) {
@@ -138,6 +160,191 @@ function notifyQueueCounts(io) {
             filters: entry.filters,
         });
     });
+}
+
+function resolveRoomDisplayName(game) {
+    if (!game) return 'WenaKesh Room';
+    if (game.roomName) return game.roomName;
+    const owner = game.ownerId ? game.players.get(game.ownerId) : null;
+    if (owner && owner.name) return `${owner.name}'s Room`;
+    const first = game.players.values().next().value;
+    if (first && first.name) return `${first.name}'s Room`;
+    return `Room ${game.id}`;
+}
+
+function toDiscoveryRoomDTO(game) {
+    if (!game || !game.isPublic) return null;
+    const { mapGamePhaseToD1Status } = getSharedRoomsService();
+    const status = mapGamePhaseToD1Status(game);
+    const maxPlayers = Number(game.maxPlayers) || DEFAULT_MAX_PLAYERS;
+    const playerCount = game.players instanceof Map ? game.players.size : 0;
+    return {
+        id: game.dbRoomId || game.id,
+        room_code: game.id,
+        room_name: resolveRoomDisplayName(game),
+        player_count: playerCount,
+        max_players: maxPlayers,
+        is_full: playerCount >= maxPlayers,
+        status,
+        visibility: 'PUBLIC',
+        settings: buildPublicSettings(game, false),
+        created_at: new Date(Number(game.createdAt) || Date.now()).toISOString(),
+        updated_at: new Date(Number(game.lastActivityAt) || Date.now()).toISOString(),
+    };
+}
+
+function matchesDiscoveryFilters(roomDto, filters = {}) {
+    if (!roomDto) return false;
+    const search = typeof filters.q === 'string' ? filters.q.trim().toLowerCase() : '';
+    if (search) {
+        const nameMatch = (roomDto.room_name || '').toLowerCase().includes(search);
+        const codeMatch = (roomDto.room_code || '').toLowerCase().includes(search);
+        if (!nameMatch && !codeMatch) return false;
+    }
+    const wantLang = sanitizeMatchLanguage(filters.language);
+    const wantDiff = sanitizeDifficulty(filters.difficulty);
+    const roomLang = roomDto.settings && roomDto.settings.language ? roomDto.settings.language : 'kurdish';
+    const roomDiff = roomDto.settings && roomDto.settings.difficulty ? roomDto.settings.difficulty : 'all';
+    if (wantLang !== 'any' && roomLang !== wantLang) return false;
+    if (wantDiff !== 'all' && roomDiff !== wantDiff) return false;
+    return true;
+}
+
+function buildLivePublicWaitingRooms(filters = {}) {
+    const list = [];
+    Object.keys(games).forEach((id) => {
+        const g = games[id];
+        if (!g || g.isPublic !== true) return;
+        if (g.phase !== 'lobby' || g.started || g.startingLock) return;
+        const maxPlayers = Number(g.maxPlayers) || DEFAULT_MAX_PLAYERS;
+        if (g.players.size < 1 || g.players.size >= maxPlayers) return;
+        const dto = toDiscoveryRoomDTO(g);
+        if (dto && matchesDiscoveryFilters(dto, filters)) {
+            list.push(dto);
+        }
+    });
+
+    list.sort((a, b) => {
+        if (b.player_count !== a.player_count) return b.player_count - a.player_count;
+        return Date.parse(b.created_at) - Date.parse(a.created_at);
+    });
+    return list;
+}
+
+async function listDiscoverablePublicRooms(filters = {}) {
+    const liveRooms = buildLivePublicWaitingRooms(filters);
+    const byCode = new Map();
+    liveRooms.forEach((r) => byCode.set(r.room_code, r));
+
+    try {
+        const dbRooms = await getSharedRoomsService().listPublicWaitingRooms({
+            q: filters.q,
+            limit: filters.limit || 50,
+        });
+        dbRooms.forEach((row) => {
+            if (!row || !row.room_code) return;
+            // If room is active in memory, memory is authoritative (even if it started/filled/changed visibility)
+            if (games[row.room_code]) return;
+            if (!byCode.has(row.room_code) && matchesDiscoveryFilters(row, filters)) {
+                byCode.set(row.room_code, row);
+            }
+        });
+    } catch (err) {
+        console.error('[Discovery listDiscoverablePublicRooms]', err);
+    }
+
+    const merged = Array.from(byCode.values());
+    merged.sort((a, b) => {
+        if (b.player_count !== a.player_count) return b.player_count - a.player_count;
+        return Date.parse(b.created_at) - Date.parse(a.created_at);
+    });
+    const limit = Math.max(1, Math.min(100, Number(filters.limit) || 50));
+    return merged.slice(0, limit);
+}
+
+function buildDiscoverySnapshotSignature(rooms = []) {
+    return rooms
+        .map((r) => [
+            r.room_code,
+            r.room_name,
+            r.player_count,
+            r.max_players,
+            r.status,
+            r.settings && r.settings.language ? r.settings.language : '',
+            r.settings && r.settings.difficulty ? r.settings.difficulty : '',
+            r.settings && r.settings.rounds ? r.settings.rounds : '',
+        ].join('|'))
+        .join(';');
+}
+
+function getDiscoverySubscriberCount(io) {
+    try {
+        const ns = io && typeof io.of === 'function' ? io.of('/') : null;
+        if (ns && ns.adapter && ns.adapter.rooms instanceof Map) {
+            const set = ns.adapter.rooms.get('roomDiscovery');
+            return set ? set.size : 0;
+        }
+    } catch {
+        // mock io fallback
+    }
+    return -1; // unknown (e.g. unit test mock io)
+}
+
+async function broadcastPublicRooms(io, options = {}) {
+    if (!io || typeof io.to !== 'function') return [];
+    const rooms = await listDiscoverablePublicRooms({ limit: 50 });
+    const nextSig = buildDiscoverySnapshotSignature(rooms);
+
+    const prevByCode = io._discoveryByCode instanceof Map ? io._discoveryByCode : new Map();
+    const nextByCode = new Map();
+    rooms.forEach((r) => nextByCode.set(r.room_code, r));
+
+    const statusChanges = [];
+    prevByCode.forEach((prevRoom, code) => {
+        if (!nextByCode.has(code)) {
+            const liveGame = games[code];
+            if (liveGame && liveGame.isPublic) {
+                const { mapGamePhaseToD1Status } = getSharedRoomsService();
+                const status = mapGamePhaseToD1Status(liveGame);
+                statusChanges.push({
+                    room_code: code,
+                    room_name: prevRoom.room_name,
+                    player_count: liveGame.players.size,
+                    max_players: liveGame.maxPlayers || prevRoom.max_players,
+                    is_full: liveGame.players.size >= (liveGame.maxPlayers || prevRoom.max_players),
+                    status,
+                    removed: true,
+                });
+            } else {
+                statusChanges.push({
+                    room_code: code,
+                    room_name: prevRoom.room_name,
+                    status: 'FINISHED',
+                    removed: true,
+                });
+            }
+        }
+    });
+
+    const sigChanged = io._lastDiscoverySig !== nextSig || Boolean(options.force);
+    io._lastDiscoverySig = nextSig;
+    io._discoveryByCode = nextByCode;
+
+    if (!sigChanged && statusChanges.length === 0) {
+        return rooms;
+    }
+
+    const subscriberCount = getDiscoverySubscriberCount(io);
+    if (subscriberCount === 0) {
+        return rooms;
+    }
+
+    io.to('roomDiscovery').emit('publicRoomsUpdated', {
+        rooms,
+        statusChanges,
+        serverTime: Date.now(),
+    });
+    return rooms;
 }
 
 function buildLobbyPlayerList(game) {
@@ -534,6 +741,7 @@ function pullQueuedPlayers(io, game) {
         added += 1;
 
         const settings = buildPublicSettings(game);
+        peerSocket.leave('roomDiscovery');
         peerSocket.emit('publicMatchFound', {
             gameID: game.id,
             isOwner: game.ownerId === peerSocket.id,
@@ -546,6 +754,8 @@ function pullQueuedPlayers(io, game) {
     if (added > 0) {
         io.to(game.id).emit('updatePlayerList', buildLobbyPlayerList(game));
         evaluateAutoStart(io, game);
+        syncRoomToD1(game).catch(() => {});
+        broadcastPublicRooms(io).catch(() => {});
     }
     notifyQueueCounts(io);
     return added;
@@ -567,7 +777,11 @@ function createRoomState(id, ownerId, initial = {}) {
 
     return {
         id,
+        roomName: sanitizeRoomName(initial.roomName || initial.room_name || '', ''),
         ownerId,
+        ownerSessionId: sanitizeSessionId(initial.ownerSessionId || '') || ownerId,
+        dbRoomId: initial.dbRoomId || null,
+        hydratedFromD1: Boolean(initial.hydratedFromD1),
         isPublic,
         maxPlayers,
         minPlayers,
@@ -619,6 +833,42 @@ function createRoomState(id, ownerId, initial = {}) {
         timers: { tick: null, phase: null, autoStart: null },
         phaseResolver: null,
     };
+}
+
+async function hydrateRoomFromD1(rawCode) {
+    const roomsService = getSharedRoomsService();
+    const row = await roomsService.getRawRoomByCode(rawCode);
+    if (!row) return null;
+
+    if (games[row.room_code]) {
+        return games[row.room_code];
+    }
+
+    const parsedSettings = roomsService.parseSettingsJson(row.settings_json);
+    const recoveredMidMatch = row.status === 'STARTING' || row.status === 'PLAYING';
+    const game = createRoomState(row.room_code, '', {
+        ...parsedSettings,
+        roomName: row.room_name,
+        isPublic: row.visibility === 'PUBLIC',
+        maxPlayers: Number(row.max_players) || DEFAULT_MAX_PLAYERS,
+        dbRoomId: row.id,
+        ownerSessionId: row.host_id,
+        hydratedFromD1: true,
+    });
+    game.createdAt = Number(row.created_at) || Date.now();
+    game.lastActivityAt = Number(row.updated_at) || Date.now();
+    if (row.status === 'FINISHED') {
+        game.phase = 'ended';
+        game.hasCompletedGame = true;
+    } else if (recoveredMidMatch) {
+        game.phase = 'lobby';
+        game.started = false;
+        await roomsService.updateRoomStatus(row.room_code, 'WAITING').catch((err) => {
+            console.error('[D1 RecoverStatus]', err);
+        });
+    }
+    games[row.room_code] = game;
+    return game;
 }
 
 function cleanupExpiredRooms(io) {
@@ -677,11 +927,19 @@ function cleanupExpiredRooms(io) {
                 });
             }
             delete games[roomID];
+            getSharedRoomsService().deleteRoomByCode(roomID).catch((err) => {
+                console.error('[D1 Cleanup Delete]', err);
+            });
         }
+    });
+
+    getSharedRoomsService().cleanupExpiredRooms(now).catch((err) => {
+        console.error('[D1 Cleanup Sweep]', err);
     });
 
     if (changedPublic) {
         notifyQueueCounts(io);
+        broadcastPublicRooms(io).catch(() => {});
     }
 }
 
@@ -735,13 +993,25 @@ class Room {
         const avatar = sanitizeAvatar(payload && payload.avatar);
         const sessionId = sanitizeSessionId((payload && payload.sessionId) || socket.sessionId);
         const initialSettings = (payload && typeof payload.settings === 'object' && payload.settings) || {};
-        const id = generateUniqueRoomCode();
-        const game = createRoomState(id, socket.id, initialSettings);
+        const customRoomName = sanitizeRoomName(
+            (payload && (payload.roomName || payload.room_name)) || initialSettings.roomName || `${name}'s Room`,
+            `${name}'s Room`,
+        );
+        const id = await generateUniqueRoomCodeAsync();
+        const game = createRoomState(id, socket.id, {
+            ...initialSettings,
+            roomName: customRoomName,
+            ownerSessionId: sessionId || socket.id,
+        });
         games[id] = game;
 
         claimRoomSlot(game, socket, { name, avatar, sessionId });
+        await syncRoomToD1(game, {
+            roomName: customRoomName,
+        });
 
         const settings = buildPublicSettings(game);
+        socket.leave('roomDiscovery');
         socket.emit('newPrivateRoom', {
             gameID: id,
             isOwner: true,
@@ -751,6 +1021,7 @@ class Room {
 
         if (game.isPublic) {
             pullQueuedPlayers(io, game);
+            broadcastPublicRooms(io).catch(() => {});
         }
     }
 
@@ -800,6 +1071,7 @@ class Room {
         if (openGame) {
             const claimed = claimRoomSlot(openGame, socket, { name, avatar, sessionId });
             if (claimed.ok) {
+                await syncRoomToD1(openGame);
                 const settings = buildPublicSettings(openGame);
                 socket.emit('publicMatchFound', {
                     gameID: openGame.id,
@@ -810,6 +1082,7 @@ class Room {
                 io.to(openGame.id).emit('updatePlayerList', buildLobbyPlayerList(openGame));
                 evaluateAutoStart(io, openGame);
                 notifyQueueCounts(io);
+                broadcastPublicRooms(io).catch(() => {});
                 return;
             }
         }
@@ -824,15 +1097,17 @@ class Room {
                 removeFromQueue(compatibleWaiter.socketId);
                 removeFromQueue(socket.id);
 
-                const id = generateUniqueRoomCode();
+                const id = await generateUniqueRoomCodeAsync();
                 const shared = resolveSharedSettings(compatibleWaiter.filters, filters);
                 const game = createRoomState(id, waiterSocket.id, {
+                    roomName: `${compatibleWaiter.name}'s Room`,
                     isPublic: true,
                     autoStart: true,
                     minPlayers: 2,
                     maxPlayers: DEFAULT_MAX_PLAYERS,
                     language: shared.language,
                     difficulty: shared.difficulty,
+                    ownerSessionId: compatibleWaiter.sessionId || waiterSocket.id,
                 });
                 games[id] = game;
 
@@ -842,8 +1117,11 @@ class Room {
                     sessionId: compatibleWaiter.sessionId || waiterSocket.sessionId,
                 });
                 claimRoomSlot(game, socket, { name, avatar, sessionId });
+                await syncRoomToD1(game);
 
                 const pubSettings = buildPublicSettings(game);
+                waiterSocket.leave('roomDiscovery');
+                socket.leave('roomDiscovery');
                 waiterSocket.emit('publicMatchFound', { gameID: id, isOwner: true, settings: pubSettings });
                 socket.emit('publicMatchFound', { gameID: id, isOwner: false, settings: pubSettings });
                 io.to(id).emit('updatePlayerList', buildLobbyPlayerList(game));
@@ -851,6 +1129,7 @@ class Room {
                 // Pull any additional compatible queued players into remaining slots
                 pullQueuedPlayers(io, game);
                 evaluateAutoStart(io, game);
+                broadcastPublicRooms(io).catch(() => {});
                 return;
             }
         }
@@ -905,7 +1184,10 @@ class Room {
         const wasSearching = removeFromQueue(socket.id);
         if (wasSearching) notifyQueueCounts(io);
 
-        const { roomID, game } = resolveRoomByCode(data && data.id);
+        let { roomID, game } = resolveRoomByCode(data && data.id);
+        if (!game && roomID) {
+            game = await hydrateRoomFromD1(roomID);
+        }
         if (!game) {
             socket.emit('roomNotFound');
             return;
@@ -919,9 +1201,25 @@ class Room {
         const avatar = sanitizeAvatar(data && data.player && data.player.avatar);
         const sessionId = sanitizeSessionId((data && (data.sessionId || (data.player && data.player.sessionId))) || socket.sessionId);
 
+        const roomsService = getSharedRoomsService();
+        const memberKey = sessionId || socket.id;
+        const d1Join = await roomsService.joinRoomAtomic(roomID, {
+            memberKey,
+            displayName: name,
+            allowActiveJoin: game.phase !== 'lobby',
+        });
+
+        if (!d1Join.ok && d1Join.code === 'ROOM_FULL') {
+            socket.emit('roomFull', { maxPlayers: game.maxPlayers || DEFAULT_MAX_PLAYERS });
+            return;
+        }
+
         // Atomic slot reservation & duplicate membership prevention
         const claimed = claimRoomSlot(game, socket, { name, avatar, sessionId });
         if (!claimed.ok) {
+            if (!d1Join.alreadyJoined && d1Join.ok) {
+                roomsService.leaveRoomAtomic(roomID, { memberKey }).catch(() => {});
+            }
             if (claimed.reason === 'roomFull') {
                 socket.emit('roomFull', { maxPlayers: claimed.maxPlayers });
             } else {
@@ -930,7 +1228,15 @@ class Room {
             return;
         }
 
+        if (!game.ownerId || (game.ownerSessionId && memberKey === game.ownerSessionId)) {
+            game.ownerId = socket.id;
+        }
+        if (!d1Join.ok) {
+            await syncRoomToD1(game, { syncMembers: !game.hydratedFromD1 });
+        }
+
         if (game.phase === 'lobby') {
+            socket.leave('roomDiscovery');
             const isOwner = game.ownerId === socket.id;
             const settings = buildPublicSettings(game, isOwner);
             socket.emit('joinedLobby', {
@@ -943,7 +1249,10 @@ class Room {
             socket.emit('settingsUpdate', buildPublicSettings(game));
             io.to(roomID).emit('updatePlayerList', buildLobbyPlayerList(game));
             evaluateAutoStart(io, game);
-            if (game.isPublic) notifyQueueCounts(io);
+            if (game.isPublic) {
+                notifyQueueCounts(io);
+                broadcastPublicRooms(io).catch(() => {});
+            }
             return;
         }
 
@@ -1021,6 +1330,9 @@ class Room {
         const becameLobby = game.phase === 'ended' && allReturned;
         if (becameLobby) {
             game.phase = 'lobby';
+            getSharedRoomsService().updateRoomStatus(roomID, 'WAITING').catch((err) => {
+                console.error('[D1 ReturnToLobby]', err);
+            });
         }
 
         const isOwner = game.ownerId === socket.id;
@@ -1048,14 +1360,20 @@ class Room {
         } else if (becameLobby && game.isPublic) {
             pullQueuedPlayers(io, game);
             notifyQueueCounts(io);
+            broadcastPublicRooms(io).catch(() => {});
         }
     }
 
     async rejoinRoom(data = {}) {
         const { io, socket } = this;
         const rawCode = data.roomID || data.id || '';
-        const { roomID, game } = resolveRoomByCode(rawCode);
+        let { roomID, game } = resolveRoomByCode(rawCode);
         const sessionId = sanitizeSessionId(data.sessionId || socket.sessionId);
+
+        const wasHydrated = !game && Boolean(roomID);
+        if (!game && roomID) {
+            game = await hydrateRoomFromD1(roomID);
+        }
 
         if (!game) {
             socket.emit('rejoinFailed', { reason: 'notFound', roomID });
@@ -1065,6 +1383,7 @@ class Room {
 
         const cleanName = sanitizePlayerName(data.player && data.player.name);
         const cleanAvatar = data.player && data.player.avatar ? sanitizeAvatar(data.player.avatar) : '';
+        const roomsService = getSharedRoomsService();
 
         let restored = false;
         if (sessionId && game.disconnectedSessions instanceof Map && game.disconnectedSessions.has(sessionId)) {
@@ -1072,6 +1391,37 @@ class Room {
                 name: cleanName,
                 avatar: cleanAvatar,
             }));
+            if (restored) {
+                await roomsService.joinRoomAtomic(roomID, {
+                    memberKey: sessionId,
+                    displayName: cleanName,
+                    allowActiveJoin: true,
+                }).catch(() => {});
+            }
+        }
+
+        if (!restored && wasHydrated && sessionId && game.dbRoomId) {
+            const members = await roomsService.getRoomMembers(game.dbRoomId);
+            const matched = members.find((m) => m.member_key === sessionId);
+            if (matched) {
+                const claimed = claimRoomSlot(game, socket, {
+                    name: cleanName || matched.display_name || 'Player',
+                    avatar: cleanAvatar || sanitizeAvatar(''),
+                    sessionId,
+                });
+                if (claimed.ok) {
+                    if (game.ownerSessionId === sessionId || matched.role === 'HOST') {
+                        game.ownerId = socket.id;
+                        game.ownerSessionId = sessionId;
+                    }
+                    await roomsService.joinRoomAtomic(roomID, {
+                        memberKey: sessionId,
+                        displayName: cleanName || matched.display_name || '',
+                        allowActiveJoin: true,
+                    }).catch(() => {});
+                    restored = true;
+                }
+            }
         }
 
         if (!restored && game.players.has(socket.id)) {
@@ -1147,6 +1497,112 @@ class Room {
         socket.emit('rejoinedRoom', { roomID, phase: game.phase, restored: true });
     }
 
+    async subscribeRoomDiscovery(filters = {}) {
+        const { socket } = this;
+        socket.join('roomDiscovery');
+        const rooms = await listDiscoverablePublicRooms(filters || {});
+        socket.emit('publicRoomsList', {
+            rooms,
+            serverTime: Date.now(),
+        });
+    }
+
+    unsubscribeRoomDiscovery() {
+        this.socket.leave('roomDiscovery');
+    }
+
+    async quickJoinRoom(payload = {}) {
+        const { io, socket } = this;
+        const name = sanitizePlayerName(payload && payload.name);
+        if (!name) {
+            socket.emit('roomError', { message: 'تکایە ناوت بنووسە' });
+            return;
+        }
+        const avatar = sanitizeAvatar(payload && payload.avatar);
+        const sessionId = sanitizeSessionId((payload && payload.sessionId) || socket.sessionId);
+
+        if (socket.roomID && games[socket.roomID]) {
+            const existing = games[socket.roomID];
+            socket.emit('joinedLobby', {
+                gameID: existing.id,
+                isOwner: existing.ownerId === socket.id,
+                settings: buildPublicSettings(existing, existing.ownerId === socket.id),
+                hasCompletedGame: Boolean(existing.hasCompletedGame),
+                lastWinner: buildLastWinner(existing),
+            });
+            return;
+        }
+
+        const filters = {
+            language: sanitizeMatchLanguage(payload && payload.language),
+            difficulty: sanitizeDifficulty(payload && payload.difficulty),
+        };
+
+        const candidates = await listDiscoverablePublicRooms(filters);
+        const roomsService = getSharedRoomsService();
+
+        for (let i = 0; i < candidates.length; i += 1) {
+            const candidate = candidates[i];
+            const roomID = candidate.room_code;
+            // eslint-disable-next-line no-await-in-loop
+            let game = games[roomID] || await hydrateRoomFromD1(roomID);
+            if (!game || !game.isPublic || game.phase !== 'lobby' || game.started) {
+                continue;
+            }
+            if (game.players.size >= (game.maxPlayers || DEFAULT_MAX_PLAYERS)) {
+                continue;
+            }
+
+            const memberKey = sessionId || socket.id;
+            // eslint-disable-next-line no-await-in-loop
+            const d1Join = await roomsService.joinRoomAtomic(roomID, {
+                memberKey,
+                displayName: name,
+                allowActiveJoin: false,
+            });
+            if (!d1Join.ok) {
+                continue;
+            }
+
+            const claimed = claimRoomSlot(game, socket, { name, avatar, sessionId });
+            if (!claimed.ok) {
+                if (!d1Join.alreadyJoined) {
+                    roomsService.leaveRoomAtomic(roomID, { memberKey }).catch(() => {});
+                }
+                continue;
+            }
+
+            if (!game.ownerId || (game.ownerSessionId && memberKey === game.ownerSessionId)) {
+                game.ownerId = socket.id;
+            }
+
+            removeFromQueue(socket.id);
+            socket.leave('roomDiscovery');
+
+            const isOwner = game.ownerId === socket.id;
+            const settings = buildPublicSettings(game, isOwner);
+            socket.emit('publicMatchFound', {
+                gameID: roomID,
+                isOwner,
+                settings,
+                quickJoin: true,
+            });
+            socket.emit('settingsUpdate', buildPublicSettings(game));
+            io.to(roomID).emit('updatePlayerList', buildLobbyPlayerList(game));
+            evaluateAutoStart(io, game);
+            notifyQueueCounts(io);
+            broadcastPublicRooms(io).catch(() => {});
+            return;
+        }
+
+        const freshRooms = await listDiscoverablePublicRooms();
+        socket.emit('quickJoinNoRooms', {
+            filters,
+            openPublicRooms: freshRooms.length,
+            rooms: freshRooms,
+        });
+    }
+
     async joinRandomRoom() {
         const { socket } = this;
         const available = this._findBestOpenPublicRoom({});
@@ -1220,13 +1676,72 @@ class Room {
 
         const updated = buildPublicSettings(game);
         socket.to(socket.roomID).emit('settingsUpdate', updated);
+        syncRoomToD1(game, { syncMembers: false });
 
         if (game.isPublic) {
             pullQueuedPlayers(io, game);
+            broadcastPublicRooms(io).catch(() => {});
         } else if (wasPublic) {
             notifyQueueCounts(io);
+            broadcastPublicRooms(io).catch(() => {});
         }
         evaluateAutoStart(io, game);
+    }
+
+    updateProfile(data = {}) {
+        const { io, socket } = this;
+        const roomID = socket.roomID;
+        const game = roomID ? games[roomID] : null;
+        if (!game || !game.players.has(socket.id)) return;
+
+        const playerRecord = game.players.get(socket.id);
+        let changed = false;
+
+        if (data && data.avatar !== undefined) {
+            const nextAvatar = sanitizeAvatar(data.avatar);
+            if (nextAvatar && nextAvatar !== playerRecord.avatar) {
+                playerRecord.avatar = nextAvatar;
+                if (socket.player) socket.player.avatar = nextAvatar;
+                changed = true;
+            }
+        }
+
+        if (data && data.name !== undefined) {
+            const nextName = sanitizePlayerName(data.name);
+            if (nextName && nextName !== playerRecord.name) {
+                playerRecord.name = nextName;
+                if (socket.player) socket.player.name = nextName;
+                changed = true;
+            }
+        }
+
+        if (!changed) return;
+        game.lastActivityAt = Date.now();
+
+        if (game.lastEndSnapshot) {
+            if (Array.isArray(game.lastEndSnapshot.standings)) {
+                game.lastEndSnapshot.standings = game.lastEndSnapshot.standings.map((p) => (
+                    p && p.id === socket.id
+                        ? { ...p, avatar: playerRecord.avatar, name: playerRecord.name }
+                        : p
+                ));
+            }
+            if (Array.isArray(game.lastEndSnapshot.topThree)) {
+                game.lastEndSnapshot.topThree = game.lastEndSnapshot.topThree.map((p) => (
+                    p && p.id === socket.id
+                        ? { ...p, avatar: playerRecord.avatar, name: playerRecord.name }
+                        : p
+                ));
+            }
+        }
+
+        io.to(roomID).emit('updatePlayerList', buildLobbyPlayerList(game));
+
+        if (game.phase === 'choosing' || game.phase === 'drawing' || game.phase === 'roundEnd') {
+            io.to(roomID).emit('updateScoreboard', { players: formatScoreboard(game) });
+        } else if (game.phase === 'ended') {
+            io.to(roomID).emit('endGamePlayersUpdate', buildEndGamePlayersPayload(game, roomID));
+        }
     }
 }
 
@@ -1239,6 +1754,9 @@ Room.pullQueuedPlayers = pullQueuedPlayers;
 Room.evaluateAutoStart = evaluateAutoStart;
 Room.cancelAutoStart = cancelAutoStart;
 Room.countOpenPublicRooms = countOpenPublicRooms;
+Room.buildLivePublicWaitingRooms = buildLivePublicWaitingRooms;
+Room.listDiscoverablePublicRooms = listDiscoverablePublicRooms;
+Room.broadcastPublicRooms = broadcastPublicRooms;
 Room.cleanupExpiredRooms = cleanupExpiredRooms;
 Room.startRoomJanitor = startRoomJanitor;
 Room.buildLobbyPlayerList = buildLobbyPlayerList;

@@ -25,7 +25,7 @@
                     <!-- Quick Player Name & Avatar Strip -->
                     <div class="wk-quick-profile">
                         <button type="button" class="wk-quick-avatar-btn" id="quickAvatarBtn" title="Customize Avatar" aria-label="Customize Avatar">
-                            <img id="quickAvatarImg" src="https://api.dicebear.com/9.x/bottts/svg?seed=default" alt="Avatar" referrerPolicy="no-referrer">
+                            <img id="quickAvatarImg" src="images/avatars/bear.svg" alt="Avatar">
                             <span class="wk-avatar-edit-dot" aria-hidden="true">✎</span>
                         </button>
                         <div class="wk-quick-name-wrap">
@@ -112,6 +112,81 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Live Public Rooms Discovery & Quick Join -->
+                    <section class="wk-live-rooms-section" id="liveRoomsSection" aria-live="polite">
+                        <div class="wk-live-rooms-header">
+                            <div class="wk-live-rooms-heading">
+                                <h3 class="wk-live-rooms-title" data-i18n="live_rooms_title">Live Public Rooms</h3>
+                                <span class="wk-live-rooms-count" id="liveRoomsCountText">0 open</span>
+                            </div>
+                            <div class="wk-live-rooms-actions">
+                                <button type="button" class="wk-live-refresh-btn" id="refreshLiveRoomsBtn" data-i18n-title="btn_refresh" title="Refresh" aria-label="Refresh">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                        <path d="M3 3v5h5"/>
+                                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                                        <path d="M16 16h5v5"/>
+                                    </svg>
+                                </button>
+                                <button type="button" class="wk-mini-btn wk-mini-blue wk-quick-join-btn" id="quickJoinBtn">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                                    </svg>
+                                    <span data-i18n="btn_quick_join">Quick Join</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Friendly notice when Quick Join finds no open public rooms -->
+                        <div class="wk-quick-join-banner d-none" id="quickJoinNoRoomsBanner" role="status">
+                            <div class="wk-quick-join-banner-copy">
+                                <strong data-i18n="quick_join_none_title">No open room available right now</strong>
+                                <span data-i18n="quick_join_none_desc">Create a new public room and invite others to play together!</span>
+                            </div>
+                            <button type="button" class="wk-mini-btn wk-mini-purple" id="quickJoinCreateBtn" data-i18n="btn_create_a_room">Create a Room</button>
+                        </div>
+
+                        <!-- Loading Skeletons -->
+                        <div class="wk-live-rooms-loading" id="liveRoomsLoading" aria-label="Loading live rooms">
+                            <div class="wk-room-skeleton" aria-hidden="true">
+                                <div class="wk-skel-line wk-skel-title"></div>
+                                <div class="wk-skel-line wk-skel-meta"></div>
+                            </div>
+                            <div class="wk-room-skeleton" aria-hidden="true">
+                                <div class="wk-skel-line wk-skel-title"></div>
+                                <div class="wk-skel-line wk-skel-meta"></div>
+                            </div>
+                            <span class="wk-sr-only" data-i18n="live_rooms_loading">Loading live rooms...</span>
+                        </div>
+
+                        <!-- Error State -->
+                        <div class="wk-live-rooms-state wk-live-rooms-error d-none" id="liveRoomsError">
+                            <p class="wk-live-rooms-state-desc" data-i18n="live_rooms_error">Could not load live rooms. Check your connection and try again.</p>
+                            <button type="button" class="wk-mini-btn wk-mini-blue" id="retryLiveRoomsBtn" data-i18n="btn_retry">Retry</button>
+                        </div>
+
+                        <!-- Empty State -->
+                        <div class="wk-live-rooms-state d-none" id="liveRoomsEmpty">
+                            <div class="wk-live-empty-icon" aria-hidden="true">
+                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="9" cy="7" r="4"/>
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                                </svg>
+                            </div>
+                            <strong class="wk-live-rooms-state-title" id="liveRoomsEmptyTitle" data-i18n="live_rooms_empty_title">No public rooms waiting right now</strong>
+                            <p class="wk-live-rooms-state-desc" id="liveRoomsEmptyDesc" data-i18n="live_rooms_empty_desc">Start your own public room so online players can join you right away!</p>
+                            <div class="wk-live-empty-actions">
+                                <button type="button" class="wk-mini-btn wk-mini-gray d-none" id="clearLiveFiltersBtn" data-i18n="btn_clear_filters">Clear Filters</button>
+                                <button type="button" class="wk-mini-btn wk-mini-purple" id="emptyCreateRoomBtn" data-i18n="btn_create_a_room">Create a Room</button>
+                            </div>
+                        </div>
+
+                        <!-- Live Room Cards Grid -->
+                        <div class="wk-live-rooms-list d-none" id="liveRoomsList"></div>
+                    </section>
 
                     <!-- Join by Room Code Shortcut -->
                     <div class="wk-join-code-row">
@@ -311,11 +386,11 @@
 </div>
 
 <!-- ════════════════════════════════════════════════════════════════════════
-     2. SETTINGS & AVATAR PROFILE MODAL
+     2. ADVANCED SETTINGS MODAL
      ════════════════════════════════════════════════════════════════════════ -->
 <div class="wk-modal-backdrop d-none" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
-    <div class="wk-modal-shell">
-        <div class="wk-modal-card">
+    <div class="wk-modal-shell wk-settings-shell">
+        <div class="wk-modal-card wk-settings-card">
             <div class="wk-modal-header">
                 <span class="wk-header-spark" aria-hidden="true"></span>
                 <h2 class="wk-modal-title" id="settingsModalTitle" data-i18n="settings_title">Settings</h2>
@@ -323,40 +398,38 @@
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
                 </button>
             </div>
-            <div class="wk-modal-body">
-                <div class="wk-profile-editor">
-                    <div class="wk-avatar-frame wk-avatar-frame-lg">
-                        <img id="avatar" src="https://api.dicebear.com/9.x/bottts/svg?seed=default" alt="Avatar" referrerPolicy="no-referrer">
-                    </div>
+
+            <div class="wk-modal-body wk-settings-body">
+                <!-- Player Profile & Animal Avatar Summary -->
+                <div class="wk-profile-editor wk-settings-profile">
+                    <button type="button" class="wk-avatar-frame wk-avatar-frame-lg wk-avatar-circle wk-avatar-trigger" id="settingsAvatarBtn" title="Choose Animal Avatar" aria-label="Choose Animal Avatar">
+                        <img id="avatar" src="images/avatars/bear.svg" alt="Avatar">
+                        <span class="wk-avatar-edit-dot" aria-hidden="true">✎</span>
+                    </button>
                     <div class="wk-profile-fields">
                         <div class="wk-form-group">
-                            <label class="wk-field-label" for="playerName" data-i18n="label_name">Your Name</label>
+                            <div class="wk-profile-label-row">
+                                <label class="wk-field-label" for="playerName" data-i18n="label_name">Your Name</label>
+                                <span class="wk-selected-animal-text" id="settingsAnimalName">Bear</span>
+                            </div>
                             <input type="text" class="wk-input" id="playerName" maxlength="24" placeholder="Enter your name..." data-i18n-placeholder="placeholder_name">
                         </div>
-                        <div class="wk-form-grid wk-form-grid-2">
-                            <div class="wk-form-group">
-                                <label class="wk-field-label" for="style" data-i18n="label_avatar_style">Avatar Style</label>
-                                <select class="wk-select" id="style">
-                                    <option value="Bottts" selected>Bottts</option>
-                                    <option value="Fun-emoji">Fun Emoji</option>
-                                    <option value="Adventurer">Adventurer</option>
-                                    <option value="Pixel-art">Pixel Art</option>
-                                    <option value="Thumbs">Thumbs</option>
-                                </select>
-                            </div>
-                            <div class="wk-form-group">
-                                <label class="wk-field-label" for="bgColor" data-i18n="label_avatar_bg">Background</label>
-                                <input type="color" class="wk-color-input w-100" id="bgColor" value="#FFFFFF">
-                            </div>
-                        </div>
+                        <button type="button" class="wk-mini-btn wk-mini-purple wk-avatar-open-btn" id="openAvatarModalBtn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M8.5 14.5c.8 1.5 2.1 2.2 3.5 2.2s2.7-.7 3.5-2.2"/>
+                                <circle cx="9.2" cy="10" r="1"/>
+                                <circle cx="14.8" cy="10" r="1"/>
+                            </svg>
+                            <span data-i18n="btn_customize_avatar">Choose Animal Avatar</span>
+                        </button>
                     </div>
                 </div>
 
-                <hr class="wk-divider">
-
-                <div class="wkaud-panel" aria-label="Sound and Music Settings">
+                <!-- 1. Audio Settings -->
+                <section class="wk-settings-section wkaud-panel" aria-label="Audio Settings">
                     <div class="wkaud-head">
-                        <span class="wkaud-title" data-i18n="audio_section_title">Sound &amp; Music</span>
+                        <span class="wk-settings-section-title wkaud-title" data-i18n="audio_section_title">Audio Settings</span>
                         <button type="button" class="wkaud-mute-btn" id="prefMuteAllBtn" aria-pressed="false">
                             <svg class="wkaud-mute-off" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
@@ -370,6 +443,29 @@
                             </svg>
                             <span id="prefMuteAllText" data-i18n="btn_mute_all">Mute All</span>
                         </button>
+                    </div>
+
+                    <div class="wkaud-card" id="prefSoundCard">
+                        <div class="wkaud-card-top">
+                            <div class="wkaud-label-group">
+                                <span class="wkaud-icon wkaud-icon-sfx" aria-hidden="true">
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                                    </svg>
+                                </span>
+                                <span class="wkaud-label" data-i18n="pref_sound">Sound Effects</span>
+                            </div>
+                            <button type="button" class="wk-switch is-on" id="prefSoundSwitch" role="switch" aria-checked="true" aria-label="Sound Effects">
+                                <span class="wk-switch-thumb"></span>
+                            </button>
+                        </div>
+                        <div class="wkaud-slider-row">
+                            <label class="wk-sr-only" for="prefSoundVolume" data-i18n="pref_sound_vol">Sound Effects Volume</label>
+                            <div class="wkaud-range-wrap" dir="ltr">
+                                <input type="range" class="wkaud-range wkaud-range-sfx" id="prefSoundVolume" min="0" max="100" step="1" value="80" style="--wkaud-pct: 80%">
+                            </div>
+                            <span class="wkaud-vol-val" id="prefSoundVolText" dir="ltr">80%</span>
+                        </div>
                     </div>
 
                     <div class="wkaud-card" id="prefMusicCard">
@@ -394,44 +490,208 @@
                             <span class="wkaud-vol-val" id="prefMusicVolText" dir="ltr">45%</span>
                         </div>
                     </div>
+                </section>
 
-                    <div class="wkaud-card" id="prefSoundCard">
-                        <div class="wkaud-card-top">
-                            <div class="wkaud-label-group">
-                                <span class="wkaud-icon wkaud-icon-sfx" aria-hidden="true">
-                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
-                                        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                <!-- 2. Game Settings -->
+                <section class="wk-settings-section" aria-label="Game Settings">
+                    <div class="wk-settings-section-head">
+                        <span class="wk-settings-section-title" data-i18n="game_section_title">Game Settings</span>
+                    </div>
+                    <div class="wk-pref-rows">
+                        <div class="wk-pref-row">
+                            <div class="wk-pref-info">
+                                <span class="wk-pref-icon wk-pref-icon-vib" aria-hidden="true">
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="7" y="4" width="10" height="16" rx="2"/>
+                                        <path d="M3 8v8M21 8v8"/>
                                     </svg>
                                 </span>
-                                <span class="wkaud-label" data-i18n="pref_sound">Sound Effects</span>
+                                <div class="wk-pref-copy">
+                                    <span class="wk-pref-label" data-i18n="pref_vibration">Vibration</span>
+                                    <span class="wk-pref-sub" data-i18n="pref_vibration_desc">Haptic feedback on turns and wins</span>
+                                </div>
                             </div>
-                            <button type="button" class="wk-switch is-on" id="prefSoundSwitch" role="switch" aria-checked="true" aria-label="Sound Effects">
+                            <button type="button" class="wk-switch is-on" id="prefVibrationSwitch" role="switch" aria-checked="true" aria-label="Vibration">
                                 <span class="wk-switch-thumb"></span>
                             </button>
                         </div>
-                        <div class="wkaud-slider-row">
-                            <label class="wk-sr-only" for="prefSoundVolume" data-i18n="pref_sound_vol">SFX Volume</label>
-                            <div class="wkaud-range-wrap" dir="ltr">
-                                <input type="range" class="wkaud-range wkaud-range-sfx" id="prefSoundVolume" min="0" max="100" step="1" value="80" style="--wkaud-pct: 80%">
+
+                        <div class="wk-pref-row">
+                            <div class="wk-pref-info">
+                                <span class="wk-pref-icon wk-pref-icon-anim" aria-hidden="true">
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/>
+                                    </svg>
+                                </span>
+                                <div class="wk-pref-copy">
+                                    <span class="wk-pref-label" data-i18n="pref_animations">Animations</span>
+                                    <span class="wk-pref-sub" data-i18n="pref_animations_desc">Playful motion, confetti and effects</span>
+                                </div>
                             </div>
-                            <span class="wkaud-vol-val" id="prefSoundVolText" dir="ltr">80%</span>
+                            <button type="button" class="wk-switch is-on" id="prefAnimationsSwitch" role="switch" aria-checked="true" aria-label="Animations">
+                                <span class="wk-switch-thumb"></span>
+                            </button>
+                        </div>
+
+                        <div class="wk-pref-row">
+                            <div class="wk-pref-info">
+                                <span class="wk-pref-icon wk-pref-icon-motion" aria-hidden="true">
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="9"/>
+                                        <path d="M9 12h6"/>
+                                    </svg>
+                                </span>
+                                <div class="wk-pref-copy">
+                                    <span class="wk-pref-label" data-i18n="pref_reduce_motion">Reduce Motion</span>
+                                    <span class="wk-pref-sub" data-i18n="pref_reduce_motion_desc">Minimize transitions for comfort</span>
+                                </div>
+                            </div>
+                            <button type="button" class="wk-switch" id="prefReduceMotionSwitch" role="switch" aria-checked="false" aria-label="Reduce Motion">
+                                <span class="wk-switch-thumb"></span>
+                            </button>
+                        </div>
+
+                        <div class="wk-pref-row">
+                            <div class="wk-pref-info">
+                                <span class="wk-pref-icon wk-pref-icon-names" aria-hidden="true">
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                        <circle cx="9" cy="7" r="4"/>
+                                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                                    </svg>
+                                </span>
+                                <div class="wk-pref-copy">
+                                    <span class="wk-pref-label" data-i18n="pref_show_names">Show Player Names</span>
+                                    <span class="wk-pref-sub" data-i18n="pref_show_names_desc">Display names under avatars in rooms</span>
+                                </div>
+                            </div>
+                            <button type="button" class="wk-switch is-on" id="prefShowNamesSwitch" role="switch" aria-checked="true" aria-label="Show Player Names">
+                                <span class="wk-switch-thumb"></span>
+                            </button>
                         </div>
                     </div>
-                </div>
+                </section>
 
-                <div class="wk-pref-rows mt-2">
-                    <div class="wk-pref-row">
-                        <label class="wk-pref-label" for="prefUiLang" data-i18n="pref_lang">Menu Language</label>
-                        <select class="wk-select wk-select-compact" id="prefUiLang">
-                            <option value="en">English</option>
-                            <option value="ku">کوردی (سۆرانی)</option>
-                        </select>
+                <!-- 3. Appearance (Light / Dark Mode) -->
+                <section class="wk-settings-section" aria-label="Appearance">
+                    <div class="wk-settings-section-head">
+                        <span class="wk-settings-section-title" data-i18n="appearance_section_title">Appearance</span>
+                    </div>
+                    <div class="wk-choice-grid" role="radiogroup" aria-label="Appearance">
+                        <button type="button" class="wk-choice-card is-selected" id="prefThemeLightBtn" data-theme-choice="light" role="radio" aria-checked="true">
+                            <span class="wk-choice-icon wk-theme-sun" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="4"/>
+                                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                                </svg>
+                            </span>
+                            <span class="wk-choice-label" data-i18n="theme_light">Light Mode</span>
+                            <span class="wk-choice-check" aria-hidden="true">✓</span>
+                        </button>
+                        <button type="button" class="wk-choice-card" id="prefThemeDarkBtn" data-theme-choice="dark" role="radio" aria-checked="false">
+                            <span class="wk-choice-icon wk-theme-moon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                                </svg>
+                            </span>
+                            <span class="wk-choice-label" data-i18n="theme_dark">Dark Mode</span>
+                            <span class="wk-choice-check" aria-hidden="true">✓</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 4. Language -->
+                <section class="wk-settings-section" aria-label="Language">
+                    <div class="wk-settings-section-head">
+                        <span class="wk-settings-section-title" data-i18n="language_section_title">Language</span>
+                    </div>
+                    <div class="wk-choice-grid" role="radiogroup" aria-label="Language">
+                        <button type="button" class="wk-choice-card is-selected" id="prefLangEnBtn" data-lang-choice="en" role="radio" aria-checked="true">
+                            <span class="wk-choice-code" dir="ltr">EN</span>
+                            <span class="wk-choice-label">English</span>
+                            <span class="wk-choice-check" aria-hidden="true">✓</span>
+                        </button>
+                        <button type="button" class="wk-choice-card" id="prefLangKuBtn" data-lang-choice="ku" role="radio" aria-checked="false">
+                            <span class="wk-choice-code" dir="ltr">KU</span>
+                            <span class="wk-choice-label" lang="ckb" dir="rtl">کوردی (سۆرانی)</span>
+                            <span class="wk-choice-check" aria-hidden="true">✓</span>
+                        </button>
+                    </div>
+                    <select class="wk-sr-only" id="prefUiLang" aria-label="Menu Language" tabindex="-1">
+                        <option value="en">English</option>
+                        <option value="ku">کوردی (سۆرانی)</option>
+                    </select>
+                </section>
+
+                <!-- 5. Auto-save & Actions -->
+                <div class="wk-settings-footer">
+                    <p class="wk-autosave-note" id="settingsAutoSaveNote" data-i18n="settings_autosaved">Settings are saved automatically.</p>
+                    <div class="wk-settings-actions-row">
+                        <button type="button" class="wk-mini-btn wk-mini-red wk-reset-settings-btn" id="resetSettingsBtn">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                <path d="M3 3v5h5"/>
+                            </svg>
+                            <span data-i18n="btn_reset_settings">Reset Settings</span>
+                        </button>
+                        <button type="button" class="wk-btn wk-btn-play wk-settings-done-btn" data-close-modal="settingsModal">
+                            <span class="wk-btn-text" data-i18n="btn_done">Done</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     2B. ANIMAL AVATAR CUSTOMIZATION MODAL
+     ════════════════════════════════════════════════════════════════════════ -->
+<div class="wk-modal-backdrop d-none" id="avatarModal" role="dialog" aria-modal="true" aria-labelledby="avatarModalTitle">
+    <div class="wk-modal-shell wk-avatar-shell">
+        <div class="wk-modal-card wk-avatar-card">
+            <div class="wk-modal-header wk-header-purple">
+                <button type="button" class="wk-back-icon-btn d-none" id="avatarModalBackBtn" aria-label="Back">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m15 18-6-6 6-6"/>
+                    </svg>
+                </button>
+                <span class="wk-header-spark" aria-hidden="true"></span>
+                <h2 class="wk-modal-title" id="avatarModalTitle" data-i18n="avatar_modal_title">Choose Your Avatar</h2>
+                <button type="button" class="wk-close-btn" data-close-modal="avatarModal" aria-label="Close">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="wk-modal-body wk-avatar-body">
+                <!-- Live Selected Avatar Preview -->
+                <div class="wk-avatar-preview-stage">
+                    <div class="wk-avatar-preview-ring">
+                        <img id="avatarPreviewImg" src="images/avatars/bear.svg" alt="Selected Animal Avatar">
+                        <span class="wk-avatar-preview-badge" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="wk-avatar-preview-meta">
+                        <span class="wk-avatar-preview-kicker" data-i18n="avatar_selected_label">Selected Avatar</span>
+                        <strong class="wk-avatar-preview-animal" id="avatarPreviewName">Bear</strong>
+                        <span class="wk-avatar-preview-player" id="avatarPreviewPlayerName">Player</span>
                     </div>
                 </div>
 
-                <button type="button" class="wk-btn wk-btn-play w-100 mt-3" data-close-modal="settingsModal">
-                    <span class="wk-btn-text" data-i18n="btn_save">Save</span>
-                </button>
+                <!-- 20 Cute Cartoon Animal Grid -->
+                <div class="wk-animal-grid" id="animalAvatarGrid" role="radiogroup" aria-label="Animal Avatars"></div>
+
+                <!-- Confirm / Cancel Footer -->
+                <div class="wk-avatar-footer">
+                    <button type="button" class="wk-mini-btn wk-mini-gray wk-avatar-cancel-btn" id="cancelAvatarBtn" data-i18n="btn_cancel">Cancel</button>
+                    <button type="button" class="wk-btn wk-btn-play wk-avatar-confirm-btn" id="confirmAvatarBtn">
+                        <span class="wk-btn-text" data-i18n="btn_confirm_avatar">Select Avatar</span>
+                    </button>
+                </div>
             </div>
         </div>
     </div>

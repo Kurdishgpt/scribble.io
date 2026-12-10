@@ -427,7 +427,12 @@ function setAudioScreen(screenName, opts) {
 
 const pop = { play: () => playAudioSfx('playerJoin') };
 const exit = { play: () => playAudioSfx('playerLeave') };
-const menuClick = { play: () => playAudioSfx('click') };
+const menuClick = {
+    play: () => {
+        playAudioSfx('click');
+        if (typeof window.wkVibrate === 'function') window.wkVibrate(10);
+    },
+};
 
 function tr(key, vars) {
     if (window.wkI18n && typeof window.wkI18n.t === 'function') {
@@ -450,6 +455,10 @@ function animateCSS(element, animation, selector = true) {
         const node = selector ? document.querySelector(element) : element;
         if (!node) {
             resolve('No node');
+            return;
+        }
+        if (window.wkPrefs && typeof window.wkPrefs.isReducedMotion === 'function' && window.wkPrefs.isReducedMotion()) {
+            resolve('Reduced motion');
             return;
         }
         const animationName = `animate__${animation}`;
@@ -602,6 +611,329 @@ function refreshMatchFilterSummary() {
         const diffTxt = tr(`diff_${searchState.filters.difficulty || 'all'}`);
         tagEl.textContent = `${langTxt} · ${diffTxt}`;
     }
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   Live Public Room Discovery & Quick Join State
+   ════════════════════════════════════════════════════════════════════════ */
+const liveRoomsState = {
+    subscribed: false,
+    loading: false,
+    error: false,
+    rooms: [],
+    joiningCode: '',
+    quickJoining: false,
+    noRoomsOffer: false,
+    actionTimer: null,
+    refreshAnimTimer: null,
+};
+
+function clearDiscoveryActionTimer() {
+    if (liveRoomsState.actionTimer) {
+        clearTimeout(liveRoomsState.actionTimer);
+        liveRoomsState.actionTimer = null;
+    }
+}
+
+function resetDiscoveryJoinPending() {
+    clearDiscoveryActionTimer();
+    liveRoomsState.joiningCode = '';
+    liveRoomsState.quickJoining = false;
+}
+
+function isPlayModeDiscoveryVisible() {
+    const modal = document.getElementById('playModeModal');
+    return Boolean(modal && !modal.classList.contains('d-none') && currentPlayModalView === 'mode');
+}
+
+function getFilteredLiveRooms() {
+    const filters = getSelectedMatchFilters();
+    const list = Array.isArray(liveRoomsState.rooms) ? liveRoomsState.rooms : [];
+    return list.filter((room) => {
+        if (!room || !room.room_code) return false;
+        const vis = String(room.visibility || 'PUBLIC').toUpperCase();
+        if (vis !== 'PUBLIC') return false;
+        const status = String(room.status || 'WAITING').toUpperCase();
+        if (status === 'FINISHED' || status === 'EXPIRED') return false;
+        const count = Number(room.player_count) || 0;
+        const max = Number(room.max_players) || 8;
+        if (count >= max || room.is_full) return false;
+
+        const roomLang = room.settings && room.settings.language ? room.settings.language : 'kurdish';
+        const roomDiff = room.settings && room.settings.difficulty ? room.settings.difficulty : 'all';
+        if (filters.language !== 'any' && roomLang !== filters.language) return false;
+        if (filters.difficulty !== 'all' && roomDiff !== filters.difficulty) return false;
+        return true;
+    });
+}
+
+function formatRoomStatusMeta(status) {
+    const norm = String(status || 'WAITING').toUpperCase();
+    if (norm === 'STARTING') return { cls: 'is-starting', label: tr('room_status_starting') };
+    if (norm === 'PLAYING') return { cls: 'is-playing', label: tr('room_status_playing') };
+    return { cls: 'is-waiting', label: tr('room_status_waiting') };
+}
+
+function buildLiveRoomCard(room) {
+    const card = document.createElement('article');
+    card.className = 'wk-room-card';
+    card.dataset.roomCode = room.room_code;
+
+    const top = document.createElement('div');
+    top.className = 'wk-room-card-top';
+
+    const identity = document.createElement('div');
+    identity.className = 'wk-room-card-identity';
+
+    const nameEl = document.createElement('h4');
+    nameEl.className = 'wk-room-card-name';
+    nameEl.textContent = room.room_name || room.room_code;
+
+    const codeEl = document.createElement('div');
+    codeEl.className = 'wk-room-card-code';
+    codeEl.textContent = `${tr('room_code_prefix')} ${room.room_code}`;
+
+    identity.append(nameEl, codeEl);
+
+    const statusMeta = formatRoomStatusMeta(room.status);
+    const statusEl = document.createElement('span');
+    statusEl.className = `wk-room-status ${statusMeta.cls}`;
+    const dot = document.createElement('span');
+    dot.className = 'wk-room-status-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    const statusText = document.createElement('span');
+    statusText.textContent = statusMeta.label;
+    statusEl.append(dot, statusText);
+
+    top.append(identity, statusEl);
+
+    const bottom = document.createElement('div');
+    bottom.className = 'wk-room-card-bottom';
+
+    const meta = document.createElement('div');
+    meta.className = 'wk-room-meta';
+
+    const count = Number(room.player_count) || 0;
+    const max = Number(room.max_players) || 8;
+
+    const playersLine = document.createElement('span');
+    playersLine.className = 'wk-room-players-line';
+    const userIcon = createSvgNode('svg', {
+        width: '13',
+        height: '13',
+        viewBox: '0 0 24 24',
+        fill: 'none',
+        stroke: 'currentColor',
+        'stroke-width': '2.4',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+        'aria-hidden': 'true',
+    });
+    userIcon.appendChild(createSvgNode('path', { d: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2' }));
+    userIcon.appendChild(createSvgNode('circle', { cx: '9', cy: '7', r: '4' }));
+    const playersTxt = document.createElement('span');
+    playersTxt.textContent = tr('room_players_capacity', { count, max });
+    playersLine.append(userIcon, playersTxt);
+
+    const langKey = room.settings && room.settings.language === 'english'
+        ? 'lang_english_short'
+        : 'lang_kurdish_short';
+    const diffKey = `diff_${(room.settings && room.settings.difficulty) || 'all'}`;
+    const langLine = document.createElement('span');
+    langLine.className = 'wk-room-lang-line';
+    langLine.textContent = `${tr(langKey)} · ${tr(diffKey)}`;
+
+    meta.append(playersLine, langLine);
+
+    const isWaiting = String(room.status || 'WAITING').toUpperCase() === 'WAITING';
+    const canJoin = isWaiting && count < max && !room.is_full;
+    const isJoiningThis = liveRoomsState.joiningCode === room.room_code;
+
+    const joinBtn = document.createElement('button');
+    joinBtn.type = 'button';
+    joinBtn.className = 'wk-mini-btn wk-mini-green wk-room-join-btn';
+    joinBtn.disabled = !canJoin || Boolean(liveRoomsState.joiningCode) || liveRoomsState.quickJoining;
+    joinBtn.textContent = isJoiningThis
+        ? tr('btn_joining')
+        : (canJoin ? tr('btn_join') : tr('room_status_full'));
+    joinBtn.addEventListener('click', () => {
+        joinDiscoveredRoom(room.room_code);
+    });
+
+    bottom.append(meta, joinBtn);
+    card.append(top, bottom);
+    return card;
+}
+
+function renderLiveRoomsSection() {
+    const countEl = document.getElementById('liveRoomsCountText');
+    const loadingEl = document.getElementById('liveRoomsLoading');
+    const errorEl = document.getElementById('liveRoomsError');
+    const emptyEl = document.getElementById('liveRoomsEmpty');
+    const emptyTitleEl = document.getElementById('liveRoomsEmptyTitle');
+    const emptyDescEl = document.getElementById('liveRoomsEmptyDesc');
+    const clearFiltersBtn = document.getElementById('clearLiveFiltersBtn');
+    const listEl = document.getElementById('liveRoomsList');
+    const quickBanner = document.getElementById('quickJoinNoRoomsBanner');
+    const quickBtn = document.getElementById('quickJoinBtn');
+
+    if (!listEl) return;
+
+    const allRooms = Array.isArray(liveRoomsState.rooms) ? liveRoomsState.rooms : [];
+    const filteredRooms = getFilteredLiveRooms();
+    const filters = getSelectedMatchFilters();
+    const hasActiveFilters = filters.language !== 'any' || filters.difficulty !== 'all';
+
+    if (countEl) {
+        countEl.textContent = tr('live_rooms_count', { n: filteredRooms.length });
+    }
+    if (quickBanner) {
+        quickBanner.classList.toggle('d-none', !liveRoomsState.noRoomsOffer);
+    }
+    if (quickBtn) {
+        quickBtn.disabled = Boolean(liveRoomsState.quickJoining) || Boolean(liveRoomsState.joiningCode);
+        const span = quickBtn.querySelector('span');
+        if (span) {
+            span.textContent = liveRoomsState.quickJoining ? tr('btn_joining') : tr('btn_quick_join');
+        }
+    }
+
+    if (loadingEl) loadingEl.classList.toggle('d-none', !liveRoomsState.loading);
+    if (errorEl) errorEl.classList.toggle('d-none', liveRoomsState.loading || !liveRoomsState.error);
+
+    if (liveRoomsState.loading || liveRoomsState.error) {
+        if (emptyEl) emptyEl.classList.add('d-none');
+        listEl.classList.add('d-none');
+        return;
+    }
+
+    if (filteredRooms.length === 0) {
+        listEl.classList.add('d-none');
+        listEl.innerHTML = '';
+        if (emptyEl) emptyEl.classList.remove('d-none');
+        const filteredEmpty = allRooms.length > 0 && hasActiveFilters;
+        if (emptyTitleEl) {
+            emptyTitleEl.textContent = tr(filteredEmpty ? 'live_rooms_filtered_empty_title' : 'live_rooms_empty_title');
+        }
+        if (emptyDescEl) {
+            emptyDescEl.textContent = tr(filteredEmpty ? 'live_rooms_filtered_empty_desc' : 'live_rooms_empty_desc');
+        }
+        if (clearFiltersBtn) {
+            clearFiltersBtn.classList.toggle('d-none', !filteredEmpty);
+        }
+        return;
+    }
+
+    if (emptyEl) emptyEl.classList.add('d-none');
+    listEl.classList.remove('d-none');
+    listEl.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    filteredRooms.forEach((room) => {
+        frag.appendChild(buildLiveRoomCard(room));
+    });
+    listEl.appendChild(frag);
+}
+
+async function fetchLiveRoomsFallback({ showLoading = false } = {}) {
+    if (showLoading && liveRoomsState.rooms.length === 0) {
+        liveRoomsState.loading = true;
+        liveRoomsState.error = false;
+        renderLiveRoomsSection();
+    }
+    try {
+        const res = await fetch('/api/rooms', { headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        liveRoomsState.loading = false;
+        liveRoomsState.error = false;
+        liveRoomsState.rooms = Array.isArray(data && data.rooms) ? data.rooms : [];
+        if (liveRoomsState.rooms.length > 0) {
+            liveRoomsState.noRoomsOffer = false;
+        }
+        renderLiveRoomsSection();
+    } catch {
+        liveRoomsState.loading = false;
+        if (liveRoomsState.rooms.length === 0) {
+            liveRoomsState.error = true;
+        }
+        renderLiveRoomsSection();
+    }
+}
+
+function requestRoomDiscoverySubscribe({ showLoading = true } = {}) {
+    liveRoomsState.subscribed = true;
+    liveRoomsState.error = false;
+    if (showLoading && liveRoomsState.rooms.length === 0) {
+        liveRoomsState.loading = true;
+        renderLiveRoomsSection();
+    }
+    if (typeof socket !== 'undefined' && socket && socket.connected) {
+        socket.emit('subscribeRoomDiscovery');
+    } else {
+        fetchLiveRoomsFallback({ showLoading });
+    }
+}
+
+function requestRoomDiscoveryUnsubscribe() {
+    if (!liveRoomsState.subscribed) return;
+    liveRoomsState.subscribed = false;
+    resetDiscoveryJoinPending();
+    if (typeof socket !== 'undefined' && socket && socket.connected) {
+        socket.emit('unsubscribeRoomDiscovery');
+    }
+}
+
+function joinDiscoveredRoom(roomCode) {
+    if (!roomCode || liveRoomsState.joiningCode || liveRoomsState.quickJoining) return;
+    menuClick.play();
+    const name = requirePlayerName('quickPlayerName');
+    if (!name) return;
+
+    liveRoomsState.noRoomsOffer = false;
+    liveRoomsState.joiningCode = roomCode;
+    renderLiveRoomsSection();
+
+    clearDiscoveryActionTimer();
+    liveRoomsState.actionTimer = setTimeout(() => {
+        if (liveRoomsState.joiningCode === roomCode) {
+            liveRoomsState.joiningCode = '';
+            renderLiveRoomsSection();
+        }
+    }, 6000);
+
+    socket.emit('joinRoom', {
+        id: roomCode,
+        sessionId: typeof window.getWkSessionId === 'function' ? window.getWkSessionId() : '',
+        player: { name: my.name, avatar: my.avatar },
+    });
+}
+
+function triggerQuickJoin() {
+    if (liveRoomsState.quickJoining || liveRoomsState.joiningCode) return;
+    menuClick.play();
+    const name = requirePlayerName('quickPlayerName');
+    if (!name) return;
+
+    const filters = getSelectedMatchFilters();
+    liveRoomsState.noRoomsOffer = false;
+    liveRoomsState.quickJoining = true;
+    renderLiveRoomsSection();
+
+    clearDiscoveryActionTimer();
+    liveRoomsState.actionTimer = setTimeout(() => {
+        if (liveRoomsState.quickJoining) {
+            liveRoomsState.quickJoining = false;
+            renderLiveRoomsSection();
+        }
+    }, 6000);
+
+    socket.emit('quickJoinRoom', {
+        name: my.name,
+        avatar: my.avatar,
+        sessionId: typeof window.getWkSessionId === 'function' ? window.getWkSessionId() : '',
+        language: filters.language,
+        difficulty: filters.difficulty,
+    });
 }
 
 function setCreateRoomType(type) {
@@ -821,6 +1153,7 @@ function startPublicMatchmaking(overrideFilters = null) {
 const ALL_MODAL_IDS = [
     'playModeModal',
     'settingsModal',
+    'avatarModal',
     'tutorialModal',
     'aboutModal',
     'quitModal',
@@ -831,6 +1164,7 @@ function closeAllModals({ keepSearch = false } = {}) {
     if (!keepSearch && searchState.active) {
         hideSearchingScreen({ cancelOnServer: true });
     }
+    requestRoomDiscoveryUnsubscribe();
     ALL_MODAL_IDS.forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.classList.add('d-none');
@@ -859,26 +1193,42 @@ function setPlayModalView(view) {
         titleEl.setAttribute('data-i18n', key);
         titleEl.textContent = tr(key);
     }
+
+    if (currentPlayModalView === 'create') {
+        requestRoomDiscoveryUnsubscribe();
+    } else if (isPlayModeDiscoveryVisible()) {
+        requestRoomDiscoverySubscribe({ showLoading: liveRoomsState.rooms.length === 0 });
+    }
 }
 
 function openModal(id) {
     menuClick.play();
-    closeAllModals({ keepSearch: id === 'settingsModal' });
+    closeAllModals({ keepSearch: id === 'settingsModal' || id === 'avatarModal' });
     const modal = document.getElementById(id);
     if (!modal) return;
     modal.classList.remove('d-none');
 
-    if (id === 'settingsModal' && window.wkAudio && typeof window.wkAudio.syncUI === 'function') {
-        window.wkAudio.syncUI();
+    if (id === 'settingsModal') {
+        if (window.wkAudio && typeof window.wkAudio.syncUI === 'function') {
+            window.wkAudio.syncUI();
+        }
+        if (window.wkPrefs && typeof window.wkPrefs.syncUI === 'function') {
+            window.wkPrefs.syncUI();
+        }
+        if (typeof window.syncProfileUI === 'function') {
+            window.syncProfileUI(null, { immediate: true, syncRoom: false });
+        }
     }
 
     const menuStack = document.getElementById('mainMenuButtons');
     if (menuStack) menuStack.classList.add('wk-dimmed');
 
     if (id === 'playModeModal') {
+        liveRoomsState.noRoomsOffer = false;
         setPlayModalView('mode');
         refreshMatchFilterSummary();
         if (typeof window.syncProfileUI === 'function') window.syncProfileUI();
+        requestRoomDiscoverySubscribe({ showLoading: true });
     } else if (id === 'quitModal') {
         const ask = document.getElementById('quitAskView');
         const bye = document.getElementById('quitByeView');
@@ -1541,6 +1891,30 @@ function putPlayer(player, index = 0, isNew = false) {
 
     avatarStage.append(avatarRing, floorShadow);
 
+    if (player.id === socket.id) {
+        const editBadge = document.createElement('span');
+        editBadge.className = 'wkl-avatar-edit-badge';
+        editBadge.setAttribute('aria-hidden', 'true');
+        editBadge.textContent = '✎';
+        avatarStage.appendChild(editBadge);
+        card.classList.add('is-editable-me');
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.title = tr('btn_change_avatar');
+        const openSelfAvatar = () => {
+            if (typeof window.openAvatarModal === 'function') {
+                window.openAvatarModal({ returnModalId: '' });
+            }
+        };
+        card.addEventListener('click', openSelfAvatar);
+        card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openSelfAvatar();
+            }
+        });
+    }
+
     const nameEl = document.createElement('span');
     nameEl.className = 'wk-lobby-player-name wkl-player-name';
     nameEl.textContent = player.name;
@@ -1765,7 +2139,43 @@ socket.on('ownerChanged', ({ isOwner }) => {
     }
 });
 
+socket.on('publicRoomsList', (payload = {}) => {
+    liveRoomsState.loading = false;
+    liveRoomsState.error = false;
+    liveRoomsState.rooms = Array.isArray(payload.rooms) ? payload.rooms : [];
+    if (liveRoomsState.rooms.length > 0) {
+        liveRoomsState.noRoomsOffer = false;
+    }
+    renderLiveRoomsSection();
+});
+
+socket.on('publicRoomsUpdated', (payload = {}) => {
+    liveRoomsState.loading = false;
+    liveRoomsState.error = false;
+    if (Array.isArray(payload.rooms)) {
+        liveRoomsState.rooms = payload.rooms;
+    }
+    if (liveRoomsState.rooms.length > 0) {
+        liveRoomsState.noRoomsOffer = false;
+    }
+    if (isPlayModeDiscoveryVisible()) {
+        renderLiveRoomsSection();
+    }
+});
+
+socket.on('quickJoinNoRooms', (payload = {}) => {
+    resetDiscoveryJoinPending();
+    liveRoomsState.loading = false;
+    liveRoomsState.error = false;
+    liveRoomsState.noRoomsOffer = true;
+    if (Array.isArray(payload.rooms)) {
+        liveRoomsState.rooms = payload.rooms;
+    }
+    renderLiveRoomsSection();
+});
+
 socket.on('roomError', ({ message }) => {
+    resetDiscoveryJoinPending();
     if (searchState.active) {
         hideSearchingScreen({ cancelOnServer: false });
         const landing = document.getElementById('landing');
@@ -1776,21 +2186,35 @@ socket.on('roomError', ({ message }) => {
     if (playBtn) playBtn.disabled = false;
     const createBtn = document.getElementById('createRoom');
     if (createBtn) createBtn.disabled = false;
+    if (isPlayModeDiscoveryVisible()) {
+        requestRoomDiscoverySubscribe({ showLoading: false });
+        renderLiveRoomsSection();
+    }
 });
 
 socket.on('roomNotFound', () => {
+    resetDiscoveryJoinPending();
     showToast(tr('toast_room_not_found'), 'danger');
     const playBtn = document.getElementById('playGame');
     if (playBtn) playBtn.disabled = false;
+    if (isPlayModeDiscoveryVisible()) {
+        requestRoomDiscoverySubscribe({ showLoading: false });
+        renderLiveRoomsSection();
+    }
     if (searchParams.has('id')) {
         setTimeout(() => { showMainMenu(); }, 1800);
     }
 });
 
 socket.on('roomFull', ({ maxPlayers }) => {
+    resetDiscoveryJoinPending();
     showToast(tr('toast_room_full', { n: maxPlayers }), 'danger');
     const playBtn = document.getElementById('playGame');
     if (playBtn) playBtn.disabled = false;
+    if (isPlayModeDiscoveryVisible()) {
+        requestRoomDiscoverySubscribe({ showLoading: false });
+        renderLiveRoomsSection();
+    }
 });
 
 socket.on('disconnection', (player) => {
@@ -1851,6 +2275,9 @@ socket.on('connect', () => {
         } else {
             setReconnectBannerVisible(false);
         }
+    }
+    if (isPlayModeDiscoveryVisible()) {
+        requestRoomDiscoverySubscribe({ showLoading: liveRoomsState.rooms.length === 0 });
     }
 });
 
@@ -1984,6 +2411,7 @@ function bindMenuEvents() {
         renderCreateCategoriesUI();
         renderLobbyCategoriesUI();
         refreshMatchFilterSummary();
+        if (isPlayModeDiscoveryVisible()) renderLiveRoomsSection();
         if (searchState.active) renderSearchStats();
     });
 
@@ -2009,9 +2437,69 @@ function bindMenuEvents() {
     }
     ['matchLangFilter', 'matchDiffFilter'].forEach((id) => {
         const el = document.getElementById(id);
-        if (el) el.addEventListener('change', refreshMatchFilterSummary);
+        if (el) {
+            el.addEventListener('change', () => {
+                refreshMatchFilterSummary();
+                liveRoomsState.noRoomsOffer = false;
+                if (isPlayModeDiscoveryVisible()) renderLiveRoomsSection();
+            });
+        }
     });
     refreshMatchFilterSummary();
+
+    // Live Public Room Discovery controls & Quick Join
+    const quickJoinBtn = document.getElementById('quickJoinBtn');
+    if (quickJoinBtn) {
+        quickJoinBtn.addEventListener('click', triggerQuickJoin);
+    }
+
+    const refreshLiveRoomsBtn = document.getElementById('refreshLiveRoomsBtn');
+    if (refreshLiveRoomsBtn) {
+        refreshLiveRoomsBtn.addEventListener('click', () => {
+            menuClick.play();
+            liveRoomsState.noRoomsOffer = false;
+            refreshLiveRoomsBtn.classList.add('is-spinning');
+            clearTimeout(liveRoomsState.refreshAnimTimer);
+            liveRoomsState.refreshAnimTimer = setTimeout(() => {
+                refreshLiveRoomsBtn.classList.remove('is-spinning');
+            }, 650);
+            requestRoomDiscoverySubscribe({ showLoading: liveRoomsState.rooms.length === 0 });
+        });
+    }
+
+    const retryLiveRoomsBtn = document.getElementById('retryLiveRoomsBtn');
+    if (retryLiveRoomsBtn) {
+        retryLiveRoomsBtn.addEventListener('click', () => {
+            menuClick.play();
+            liveRoomsState.rooms = [];
+            requestRoomDiscoverySubscribe({ showLoading: true });
+        });
+    }
+
+    const clearLiveFiltersBtn = document.getElementById('clearLiveFiltersBtn');
+    if (clearLiveFiltersBtn) {
+        clearLiveFiltersBtn.addEventListener('click', () => {
+            menuClick.play();
+            const langEl = document.getElementById('matchLangFilter');
+            const diffEl = document.getElementById('matchDiffFilter');
+            if (langEl) langEl.value = 'any';
+            if (diffEl) diffEl.value = 'all';
+            refreshMatchFilterSummary();
+            renderLiveRoomsSection();
+        });
+    }
+
+    ['emptyCreateRoomBtn', 'quickJoinCreateBtn'].forEach((btnId) => {
+        const btn = document.getElementById(btnId);
+        if (btn) {
+            btn.addEventListener('click', () => {
+                menuClick.play();
+                const name = requirePlayerName('quickPlayerName');
+                if (!name) return;
+                openCreateRoomFlow('public');
+            });
+        }
+    });
 
     // Back arrow inside Play modal
     const playBackBtn = document.getElementById('playModalBackBtn');

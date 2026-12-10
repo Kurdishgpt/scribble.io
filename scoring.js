@@ -9,7 +9,30 @@ const FIRST_GUESS_BONUS = 50;
 const BASE_GUESS_POINTS = 50;
 const TIME_GUESS_POINTS = 250;
 const DRAWER_POINTS_PER_GUESS = 5;
-const DEFAULT_AVATAR = 'https://api.dicebear.com/9.x/bottts/svg?seed=default';
+const VALID_ANIMAL_AVATARS = [
+    'bear',
+    'panda',
+    'fox',
+    'cat',
+    'dog',
+    'rabbit',
+    'lion',
+    'tiger',
+    'wolf',
+    'monkey',
+    'penguin',
+    'koala',
+    'elephant',
+    'deer',
+    'frog',
+    'owl',
+    'duck',
+    'hamster',
+    'raccoon',
+    'giraffe',
+];
+const VALID_ANIMAL_AVATAR_SET = new Set(VALID_ANIMAL_AVATARS);
+const DEFAULT_AVATAR = 'images/avatars/bear.svg';
 
 const SUPPORTED_ANSWER_LANGUAGES = ['kurdish', 'english'];
 
@@ -222,6 +245,13 @@ function sanitizePlayerName(name) {
 function sanitizeAvatar(url) {
     if (typeof url !== 'string') return DEFAULT_AVATAR;
     const trimmed = url.trim();
+    const animalMatch = trimmed.match(/^\/?images\/avatars\/([a-z0-9-]+)\.svg(?:\?.*)?$/i);
+    if (animalMatch) {
+        const animalId = animalMatch[1].toLowerCase();
+        if (VALID_ANIMAL_AVATAR_SET.has(animalId)) {
+            return `images/avatars/${animalId}.svg`;
+        }
+    }
     if (/^https:\/\/api\.dicebear\.com\/[a-zA-Z0-9._\-/?=&%]+$/.test(trimmed)) {
         return trimmed;
     }
@@ -237,6 +267,7 @@ module.exports = {
     BASE_GUESS_POINTS,
     TIME_GUESS_POINTS,
     DRAWER_POINTS_PER_GUESS,
+    VALID_ANIMAL_AVATARS,
     DEFAULT_AVATAR,
     SUPPORTED_ANSWER_LANGUAGES,
     normalizeAnswerLanguage,
